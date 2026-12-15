@@ -35,7 +35,7 @@ public class SecurityConfig {
                 .requestMatchers("/error").permitAll() // <-- ADDED: Fixes the Ghost 401 bug
                 
                 // 3. PUBLIC PAGES
-                .requestMatchers("/login", "/register", "/home", "/item-detail", "/cart", "/checkout", 
+                .requestMatchers("/", "/login", "/register", "/home", "/item-detail", "/cart", "/checkout", 
                                  "/profile", "/edit-profile", "/order-history", "/tentang-kami", 
                                  "/final-checkout", "/admin-dashboard", "/admin-orders").permitAll()
                 
