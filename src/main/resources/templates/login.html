@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="bk-login-page">
 <head>
+    <script src="/js/i18n.js"></script>
     <script src="/js/auth-interceptor.js"></script>
+    <script src="/js/page-transition.js"></script>
     <meta name="view-transition" content="same-origin">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BarangKita</title>
+    <title>barangkita</title>
+    <link rel="icon" type="image/png" href="/assets/favicon-barangkita.png">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         * {
@@ -73,8 +76,8 @@
         /* ── CARD ── */
         .card {
             position: relative;
-            width: 860px;
-            height: 480px;
+            width: min(860px, calc(100vw - 32px));
+            height: 540px;
             background: #fff;
             border-radius: 20px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.15);
@@ -144,8 +147,15 @@
             transform: translateY(-50%);
             cursor: pointer;
             color: #999;
-            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             user-select: none;
+            transition: color 0.2s;
+        }
+
+        .eye-icon:hover {
+            color: #555;
         }
 
         /* ── BUTTONS ── */
@@ -196,9 +206,110 @@
         .error-msg {
             color: #e74c3c;
             font-size: 12px;
-            margin-top: 8px;
+            margin-top: 6px;
             text-align: center;
             min-height: 18px;
+        }
+
+        /* ── PASSWORD POLICY CHECKLIST ── */
+        #register-form-panel {
+            padding: 28px 42px;
+        }
+
+        #register-form-panel h2 {
+            margin-bottom: 16px;
+        }
+
+        #register-form-panel .input-group {
+            margin-bottom: 12px;
+        }
+
+        .pw-policy-box {
+            width: 100%;
+            margin: 2px 0 6px;
+            padding: 10px 14px;
+            background: #FAF7F0;
+            border: 1px solid #ECE4D2;
+            border-radius: 14px;
+        }
+
+        .pw-strength-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .pw-strength-track {
+            flex: 1;
+            height: 5px;
+            background: #E6DFCE;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .pw-strength-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 99px;
+            transition: width 0.25s ease, background-color 0.25s ease;
+        }
+
+        .pw-strength-label {
+            font-size: 11px;
+            font-weight: 700;
+            min-width: 48px;
+            text-align: right;
+            color: #888;
+        }
+
+        .pw-rules {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 10px;
+        }
+
+        .pw-rule {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            color: #7a7a85;
+            transition: color 0.2s;
+        }
+
+        .pw-rule-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 800;
+            flex-shrink: 0;
+            background: #E6DFCE;
+            color: #7a7a85;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .pw-rule.met {
+            color: #1f8a4c;
+        }
+
+        .pw-rule.met .pw-rule-dot {
+            background: #27ae60;
+            color: #fff;
+        }
+
+        .pw-rule.invalid {
+            color: #d63031;
+        }
+
+        .pw-rule.invalid .pw-rule-dot {
+            background: #e74c3c;
+            color: #fff;
         }
 
         /* ── BLUE OVERLAY PANEL ── */
@@ -303,68 +414,151 @@
         #register-form-panel {
             transition: opacity 0.3s ease 0.2s;
         }
+
+        /* ── MOBILE & TABLET RESPONSIVE ── */
+        @media (max-width: 768px) {
+            body {
+                padding: 72px 16px 28px;
+                align-items: center;
+            }
+            .card {
+                width: 100%;
+                max-width: 440px;
+                height: auto;
+                flex-direction: column;
+            }
+            .overlay-panel,
+            .overlay-panel.login-mode,
+            .overlay-panel.register-mode {
+                position: relative;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: auto;
+                border-radius: 20px 20px 0 0;
+                padding: 28px 24px;
+                order: -1;
+            }
+            .overlay-panel h3 {
+                font-size: 18px;
+                margin-bottom: 12px;
+            }
+            .logo {
+                margin-bottom: 14px;
+            }
+            .logo img {
+                max-height: 40px;
+            }
+            .btn-outline {
+                margin-top: 10px;
+                padding: 10px 32px;
+            }
+            #login-form-panel,
+            #register-form-panel {
+                position: relative;
+                left: auto;
+                right: auto;
+                top: auto;
+                width: 100%;
+                height: auto;
+                padding: 28px 24px 32px;
+                transition: none;
+            }
+            .form-panel h2 {
+                font-size: 24px;
+                margin-bottom: 20px;
+            }
+            .input-group input {
+                font-size: 16px;
+            }
+            .card.login-active #register-form-panel {
+                display: none;
+            }
+            .card.register-active #login-form-panel {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
 
+<button type="button" id="langToggleBtn" class="lang-toggle-btn lang-toggle-floating"></button>
+
 <div class="card login-active" id="mainCard">
 
     <div class="form-panel" id="login-form-panel">
-        <h2>Login</h2>
+        <h2 data-i18n="login.title">Login</h2>
 
         <div class="input-group">
-            <input type="email" id="login-email" placeholder="Email" />
+            <input type="email" id="login-email" placeholder="Email" data-i18n-placeholder="login.emailPlaceholder" />
         </div>
 
         <div class="input-group">
-            <input type="password" id="login-password" placeholder="Password" />
-            <span class="eye-icon" onclick="togglePassword('login-password', this)">👁</span>
+            <input type="password" id="login-password" placeholder="Password" data-i18n-placeholder="login.passwordPlaceholder" />
+            <span class="eye-icon" onclick="togglePassword('login-password', this)"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span>
         </div>
 
         <div class="error-msg" id="login-error"></div>
 
-        <button class="btn-primary" onclick="handleLogin()">LOGIN</button>
+        <button class="btn-primary" onclick="handleLogin()" data-i18n="login.loginBtn">LOGIN</button>
     </div>
 
     <div class="form-panel" id="register-form-panel">
-        <h2>Registration</h2>
+        <h2 data-i18n="login.registerTitle">Registrasi</h2>
 
         <div class="input-group">
-            <input type="text" id="reg-nama" placeholder="Full Name" />
+            <input type="text" id="reg-nama" placeholder="Nama Lengkap" data-i18n-placeholder="login.fullNamePlaceholder" />
         </div>
 
         <div class="input-group">
-            <input type="email" id="reg-email" placeholder="Email" />
+            <input type="email" id="reg-email" placeholder="Email" data-i18n-placeholder="login.emailPlaceholder" />
         </div>
 
         <div class="input-group">
-            <input type="password" id="reg-password" placeholder="Password" />
-            <span class="eye-icon" onclick="togglePassword('reg-password', this)">👁</span>
+            <input type="password" id="reg-password" placeholder="Password" data-i18n-placeholder="login.passwordPlaceholder" maxlength="72" oninput="updatePasswordPolicyUI()" />
+            <span class="eye-icon" onclick="togglePassword('reg-password', this)"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span>
+        </div>
+
+        <div class="pw-policy-box" id="pw-policy-box">
+            <div class="pw-strength-row">
+                <div class="pw-strength-track">
+                    <div class="pw-strength-fill" id="pw-strength-fill"></div>
+                </div>
+                <span class="pw-strength-label" id="pw-strength-label"></span>
+            </div>
+            <ul class="pw-rules">
+                <li class="pw-rule" id="pw-rule-length"><span class="pw-rule-dot">•</span><span data-i18n="login.pwReqLength">Min. 8 karakter</span></li>
+                <li class="pw-rule" id="pw-rule-upper"><span class="pw-rule-dot">•</span><span data-i18n="login.pwReqUpper">Huruf besar (A-Z)</span></li>
+                <li class="pw-rule" id="pw-rule-lower"><span class="pw-rule-dot">•</span><span data-i18n="login.pwReqLower">Huruf kecil (a-z)</span></li>
+                <li class="pw-rule" id="pw-rule-digit"><span class="pw-rule-dot">•</span><span data-i18n="login.pwReqDigit">Angka (0-9)</span></li>
+                <li class="pw-rule" id="pw-rule-special"><span class="pw-rule-dot">•</span><span data-i18n="login.pwReqSpecial">Karakter spesial (!@#$%)</span></li>
+                <li class="pw-rule" id="pw-rule-nospace"><span class="pw-rule-dot">•</span><span data-i18n="login.pwReqNoSpace">Tanpa spasi</span></li>
+            </ul>
         </div>
 
         <div class="error-msg" id="register-error"></div>
 
-        <button class="btn-primary" onclick="handleRegister()">REGISTER</button>
+        <button class="btn-primary" onclick="handleRegister()" data-i18n="login.registerBtn">REGISTER</button>
     </div>
 
     <div class="overlay-panel login-mode" id="overlayPanel">
 
         <div id="overlay-login-content">
-            <h3>Welcome back to</h3>
+            <h3 data-i18n="login.welcomeBack">Selamat datang kembali di</h3>
             <div class="logo">
                 <img src="/assets/logo-barangkita-final.png" alt="BarangKita Logo">
             </div>
-            <p>Don't have an account?</p>
-            <button class="btn-outline" onclick="switchToRegister()">REGISTER</button>
+            <p data-i18n="login.noAccount">Belum punya akun?</p>
+            <button class="btn-outline" onclick="switchToRegister()" data-i18n="login.registerBtn">REGISTER</button>
         </div>
 
         <div id="overlay-register-content" style="display:none;">
-            <h3>Hi, Welcome to</h3>
+            <h3 data-i18n="login.hiWelcome">Hai, Selamat datang di</h3>
             <div class="logo">
-                <img src="assets/logo-barangkita-final.png" alt="BarangKita Logo">
+                <img src="/assets/logo-barangkita-final.png" alt="BarangKita Logo">
             </div>
-            <p>Already have an account?</p>
-            <button class="btn-outline" onclick="switchToLogin()">LOGIN</button>
+            <p data-i18n="login.haveAccount">Sudah punya akun?</p>
+            <button class="btn-outline" onclick="switchToLogin()" data-i18n="login.loginBtn">LOGIN</button>
         </div>
 
     </div>
@@ -413,15 +607,28 @@
         overlayLoginContent.style.display = 'block';
     }
 
+    const SHOW_PASSWORD_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const HIDE_PASSWORD_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>`;
+
     function togglePassword(inputId, icon) {
         const input = document.getElementById(inputId);
         if (input.type === 'password') {
             input.type = 'text';
-            icon.textContent = '🙈';
+            icon.innerHTML = HIDE_PASSWORD_ICON;
         } else {
             input.type = 'password';
-            icon.textContent = '👁';
+            icon.innerHTML = SHOW_PASSWORD_ICON;
         }
+    }
+
+    async function parseRetrySeconds(response) {
+        const headerVal = parseInt(response.headers.get('Retry-After'), 10);
+        if (!isNaN(headerVal) && headerVal > 0) return headerVal;
+        try {
+            const data = await response.json();
+            if (data && data.retryAfterSeconds) return data.retryAfterSeconds;
+        } catch (e) {}
+        return 60;
     }
 
     async function handleLogin() {
@@ -430,7 +637,7 @@
         const errorEl = document.getElementById('login-error');
 
         if (!email || !password) {
-            errorEl.textContent = 'Please fill in all fields.';
+            errorEl.textContent = t('login.fillAllFields');
             return;
         }
 
@@ -448,17 +655,94 @@
 
                 // Redirect based on role
                 if (data.role === 'Admin') {
-                    window.location.href = '/admin-dashboard';
+                    bkTransitionTo('/admin-dashboard');
                 } else {
-                    window.location.href = '/home';
+                    bkTransitionTo('/home');
                 }
+            } else if (response.status === 429) {
+                const seconds = await parseRetrySeconds(response);
+                errorEl.textContent = t('login.tooManyLoginAttempts', { seconds });
             } else {
-                errorEl.textContent = 'Invalid email or password.';
+                errorEl.textContent = t('login.invalidCreds');
             }
         } catch (err) {
-            errorEl.textContent = 'Connection error. Is the server running?';
+            errorEl.textContent = t('login.serverConnError');
         }
     }
+
+    function evaluatePasswordPolicy(password) {
+        const hasValue = password.length > 0;
+        const byteLength = new TextEncoder().encode(password).length;
+        const rules = {
+            length: password.length >= 8,
+            maxBytes: byteLength <= 72,
+            upper: /[A-Z]/.test(password),
+            lower: /[a-z]/.test(password),
+            digit: /[0-9]/.test(password),
+            special: /[^A-Za-z0-9\s]/.test(password),
+            nospace: hasValue && !/\s/.test(password)
+        };
+        const passedCount = ['length', 'upper', 'lower', 'digit', 'special', 'nospace']
+            .filter(key => rules[key]).length;
+        const isValid = rules.length && rules.maxBytes && rules.upper && rules.lower && rules.digit && rules.special && rules.nospace;
+        return { hasValue, rules, passedCount, isValid };
+    }
+
+    function updatePasswordPolicyUI(highlightInvalid = false) {
+        const password = document.getElementById('reg-password').value;
+        const result = evaluatePasswordPolicy(password);
+        const ruleIds = {
+            length: 'pw-rule-length',
+            upper: 'pw-rule-upper',
+            lower: 'pw-rule-lower',
+            digit: 'pw-rule-digit',
+            special: 'pw-rule-special',
+            nospace: 'pw-rule-nospace'
+        };
+
+        Object.entries(ruleIds).forEach(([key, elId]) => {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            const dot = el.querySelector('.pw-rule-dot');
+            const met = result.rules[key];
+            el.classList.toggle('met', met);
+            el.classList.toggle('invalid', !met && (highlightInvalid || (key === 'nospace' && result.hasValue)));
+            if (dot) {
+                dot.textContent = met ? '✓' : (el.classList.contains('invalid') ? '!' : '•');
+            }
+        });
+
+        const fill = document.getElementById('pw-strength-fill');
+        const label = document.getElementById('pw-strength-label');
+        if (!fill || !label) return;
+
+        if (!result.hasValue) {
+            fill.style.width = '0%';
+            fill.style.backgroundColor = '#E6DFCE';
+            label.textContent = '';
+            label.style.color = '#888';
+            return;
+        }
+
+        const pct = Math.round((result.passedCount / 6) * 100);
+        fill.style.width = pct + '%';
+
+        if (result.isValid) {
+            fill.style.backgroundColor = '#27ae60';
+            label.textContent = t('login.pwStrengthStrong');
+            label.style.color = '#1f8a4c';
+        } else if (result.passedCount >= 4) {
+            fill.style.backgroundColor = '#f39c12';
+            label.textContent = t('login.pwStrengthMedium');
+            label.style.color = '#c87f0a';
+        } else {
+            fill.style.backgroundColor = '#e74c3c';
+            label.textContent = t('login.pwStrengthWeak');
+            label.style.color = '#d63031';
+        }
+    }
+
+    window.addEventListener('languageChanged', () => updatePasswordPolicyUI(false));
 
     async function handleRegister() {
         const nama = document.getElementById('reg-nama').value;
@@ -466,8 +750,22 @@
         const password = document.getElementById('reg-password').value;
         const errorEl = document.getElementById('register-error');
 
+        errorEl.style.color = '#e74c3c';
+
         if (!nama || !email || !password) {
-            errorEl.textContent = 'Please fill in all fields.';
+            errorEl.textContent = t('login.fillAllFields');
+            return;
+        }
+
+        const pwCheck = evaluatePasswordPolicy(password);
+        if (!pwCheck.rules.maxBytes) {
+            updatePasswordPolicyUI(true);
+            errorEl.textContent = t('login.pwTooLong');
+            return;
+        }
+        if (!pwCheck.isValid) {
+            updatePasswordPolicyUI(true);
+            errorEl.textContent = t('login.pwWeak');
             return;
         }
 
@@ -480,15 +778,20 @@
 
             if (response.ok) {
                 errorEl.style.color = '#27ae60';
-                errorEl.textContent = 'Registered! Please login.';
+                errorEl.textContent = t('login.registeredSuccess');
                 setTimeout(() => switchToLogin(), 1500);
+            } else if (response.status === 429) {
+                const seconds = await parseRetrySeconds(response);
+                errorEl.style.color = '#e74c3c';
+                errorEl.textContent = t('login.tooManyRegisterAttempts', { seconds });
             } else {
                 const msg = await response.text();
                 errorEl.style.color = '#e74c3c';
-                errorEl.textContent = msg || 'Registration failed.';
+                errorEl.textContent = msg || t('login.registerFailed');
             }
         } catch (err) {
-            errorEl.textContent = 'Connection error. Is the server running?';
+            errorEl.style.color = '#e74c3c';
+            errorEl.textContent = t('login.serverConnError');
         }
     }
 

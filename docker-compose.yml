@@ -1,0 +1,23 @@
+services:
+  postgres-local:
+    image: postgres:16-alpine
+    container_name: barangkita-local-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: barang_kita
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      # Mapped to 5433 on your computer so it won't conflict with any local Postgres on 5432
+      - "5433:5432"
+    volumes:
+      - postgres_local_data:/var/lib/postgresql/data
+      - ./database/init-local-postgres.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d barang_kita"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_local_data:

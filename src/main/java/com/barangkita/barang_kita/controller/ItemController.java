@@ -114,7 +114,7 @@ public class ItemController {
     }
 
     @GetMapping("/search")
-    public List<Item> searchItem(@RequestParam String keyword) {
+    public List<Item> searchItem(@RequestParam(required = false, defaultValue = "") String keyword) {
         return itemService.searchItem(keyword);
     }
 }

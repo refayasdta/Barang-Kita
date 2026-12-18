@@ -11,7 +11,7 @@ window.fetch = async function() {
             if (window.location.pathname !== '/login') {
                 localStorage.removeItem('token');
                 localStorage.removeItem('role');
-                alert("Sesi Anda telah berakhir. Silakan login kembali.");
+                alert(window.t ? window.t('common.sessionExpired') : "Sesi Anda telah berakhir. Silakan login kembali.");
                 window.location.href = '/login';
             }
         }

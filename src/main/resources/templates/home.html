@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <script src="/js/i18n.js"></script>
     <script src="/js/auth-interceptor.js"></script>
+    <script src="/js/page-transition.js"></script>
     <meta name="view-transition" content="same-origin">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BarangKita - Belanja Mudah</title>
+    <title>barangkita</title>
+    <link rel="icon" type="image/png" href="/assets/favicon-barangkita.png">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -75,7 +78,7 @@
 
         .nav-search input {
             width: 100%;
-            padding: 10px 44px 10px 20px;
+            padding: 10px 72px 10px 20px;
             border: 1.5px solid #e0dbd0;
             border-radius: 50px;
             font-size: 14px;
@@ -92,15 +95,49 @@
 
         .nav-search input::placeholder { color: #aaa; }
 
+        .nav-search .clear-search-btn {
+            position: absolute;
+            right: 42px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #999;
+            font-size: 18px;
+            line-height: 1;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .nav-search .clear-search-btn:hover {
+            background: #f0ede5;
+            color: #333;
+        }
+
+        .nav-search .clear-search-btn.visible {
+            display: flex;
+        }
+
         .nav-search .search-icon {
             position: absolute;
             right: 16px;
             top: 50%;
             transform: translateY(-50%);
             color: #888;
-            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
+            transition: color 0.2s;
         }
+
+        .nav-search .search-icon:hover { color: #1A5FCC; }
 
         .nav-icons {
             display: flex;
@@ -141,42 +178,51 @@
         .btn-admin-panel {
             display: none;
             align-items: center;
-            gap: 6px;
-            padding: 8px 18px;
-            background: #1A5FCC;
-            color: white;
+            justify-content: center;
+            padding: 0;
+            background: none;
+            color: #444;
             border: none;
-            border-radius: 50px;
-            font-size: 13px;
-            font-weight: 700;
-            font-family: 'Poppins', sans-serif;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: color 0.2s;
         }
 
-        .btn-admin-panel:hover { background: #154fa8; }
+        .btn-admin-panel:hover { color: #1A5FCC; }
 
         /* ══════════════════════════════
            HERO BANNER
         ══════════════════════════════ */
         .hero {
             width: 100%;
-            height: 440px;
+            min-height: clamp(300px, 34vw, 440px);
             background: linear-gradient(to bottom, #5BC8F0 0%, #2A8FD4 40%, #1A5FCC 100%);
             position: relative;
             overflow: hidden;
             display: flex;
             align-items: center;
+            justify-content: center;
+        }
+
+        .hero-inner {
+            width: 100%;
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: clamp(28px, 4vw, 48px) clamp(20px, 6vw, 80px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: clamp(20px, 4vw, 64px);
+            position: relative;
+            z-index: 2;
         }
 
         .hero-content {
-            padding: 0 80px;
-            z-index: 2;
-            flex: 1;
+            flex: 1 1 55%;
+            min-width: 0;
         }
 
         .hero-content h1 {
-            font-size: 52px;
+            font-size: clamp(28px, 4vw, 52px);
             font-weight: 800;
             color: white;
             line-height: 1.15;
@@ -184,32 +230,35 @@
         }
 
         .hero-content p {
-            font-size: 16px;
-            color: rgba(255,255,255,0.88);
+            font-size: clamp(13px, 1.4vw, 16px);
+            color: rgba(255,255,255,0.9);
             font-weight: 500;
+            max-width: 540px;
         }
 
         .hero-image {
-            position: absolute;
-            right: 280px;
-            bottom: 48;
-            height: 350px;
-            z-index: 2;
+            flex: 0 0 auto;
+            height: clamp(190px, 26vw, 350px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-right: clamp(0px, 4vw, 60px);
         }
 
         .hero-image img {
             height: 100%;
+            width: auto;
+            max-width: 100%;
             object-fit: contain;
             filter: drop-shadow(0px 4px 8px rgba(0, 0, 0, 0.35));
         }
 
         /* Fallback hero figure */
         .hero-figure-fallback {
-            position: absolute;
-            right: 100px;
-            bottom: 0;
-            height: 380px;
-            z-index: 2;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .hero-figure-fallback svg {
@@ -232,7 +281,7 @@
         ══════════════════════════════ */
         .items-section {
             background: #EDE8D5;
-            padding: 48px 60px;
+            padding: clamp(24px, 4vw, 48px) clamp(14px, 4vw, 60px);
             flex: 1; /* Pushes footer to bottom */
         }
 
@@ -241,6 +290,39 @@
             font-weight: 800;
             color: #1a1a1a;
             margin-bottom: 28px;
+        }
+
+        .search-status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 12px 18px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .btn-reset-search {
+            padding: 7px 16px;
+            background: #1A5FCC;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-reset-search:hover {
+            background: #154fa8;
         }
 
         .items-grid {
@@ -278,14 +360,18 @@
         }
 
         .item-card-image img {
-            width: 75%;
-            height: 75%;
-            object-fit: contain;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .item-card-image .img-placeholder {
-            font-size: 60px;
-            opacity: 0.4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            opacity: 0.45;
         }
 
         .item-card-body {
@@ -339,9 +425,20 @@
             grid-column: 1 / -1;
             text-align: center;
             padding: 60px 0;
-            color: #999;
+            color: #666;
             font-size: 18px;
             font-weight: 600;
+        }
+
+        .empty-state-hint {
+            margin-top: 8px;
+            font-size: 14px;
+            font-weight: 400;
+            color: #888;
+        }
+
+        .empty-state .btn-reset-search {
+            margin-top: 18px;
         }
 
         /* ── LOADING ── */
@@ -410,66 +507,92 @@
         }
 
         @media (max-width: 768px) {
-            .items-grid { grid-template-columns: repeat(2, 1fr); }
-            .hero-content h1 { font-size: 34px; }
-            .hero-image, .hero-figure-fallback { right: 20px; height: 260px; }
-            .navbar { padding: 0 20px; }
-            .nav-search { margin: 0 16px; }
+            .hero { min-height: auto; }
+            .hero-inner {
+                flex-direction: column;
+                text-align: center;
+                padding: 28px 20px 30px;
+                gap: 20px;
+            }
+            .hero-content p { margin: 0 auto; }
+            .hero-image {
+                height: clamp(150px, 42vw, 220px);
+                padding-right: 0;
+            }
+            .items-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+            .item-card-body { padding: 12px 12px 14px; }
+            .item-card-name { font-size: 13px; }
+            .item-card-seller { font-size: 11px; margin-bottom: 6px; }
+            .item-card-price { font-size: 14px; margin-bottom: 10px; }
+            .btn-detail { padding: 9px 6px; font-size: 12px; }
+            footer { padding: 28px 16px 18px; }
+        }
+
+        @media (max-width: 340px) {
+            .items-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
 <nav class="navbar">
-    <a href="/home" class="nav-logo" id="navLogo">
+    <a href="/home" class="nav-logo" id="navLogo" onclick="return bkTransitionLink(event, '/home')">
         <img src="/assets/logo-barangkita-final.png" alt="BarangKita"
-             onerror="this.parentElement.innerHTML='<div class=\'nav-logo-fallback\'><span class=\'logo-icon\'>🚶</span><span class=\'logo-name\'>barangkita</span></div>'">
+             onerror="this.parentElement.innerHTML='<div class=\'nav-logo-fallback\'><span class=\'logo-name\'>barangkita</span></div>'">
     </a>
 
     <div class="nav-search">
-        <input type="text" id="searchInput" placeholder="Cari produk..." onkeydown="handleSearch(event)"/>
-        <span class="search-icon" onclick="doSearch()">🔍</span>
+        <input type="text" id="searchInput" placeholder="Cari produk..." data-i18n-placeholder="nav.searchPlaceholder" oninput="handleSearchInput()" onkeydown="handleSearch(event)"/>
+        <button type="button" id="clearSearchBtn" class="clear-search-btn" onclick="clearSearch()" title="Hapus pencarian" aria-label="Hapus pencarian" data-i18n-title="nav.searchClear" data-i18n-aria-label="nav.searchClear">&times;</button>
+        <span class="search-icon" onclick="doSearch(true)" title="Cari" data-i18n-title="nav.searchTitle">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </span>
     </div>
 
     <div class="nav-icons">
-        <button class="nav-icon-btn" onclick="window.location.href='/profile'" title="Profile">👤</button>
-        <button class="btn-admin-panel" id="adminPanelBtn" onclick="window.location.href='/admin-dashboard'">
-            ⚙ Admin Panel
+        <button class="nav-icon-btn" onclick="bkTransitionTo('/profile')" title="Profile" aria-label="Profile" data-i18n-title="nav.profile" data-i18n-aria-label="nav.profile">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
         </button>
-        <button class="nav-icon-btn" onclick="window.location.href='/cart'" title="Keranjang">
-            🛒
+        <button class="btn-admin-panel" id="adminPanelBtn" onclick="bkSlideTo('/admin-dashboard')" title="Admin Panel" aria-label="Admin Panel" data-i18n-title="nav.adminPanel" data-i18n-aria-label="nav.adminPanel">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9.807V6a1 1 0 0 0-1-1c-2 0-4.49-1.19-6.24-2.72a1.17 1.17 0 0 0-1.52 0C9.5 3.8 7 5 5 5a1 1 0 0 0-1 1v7c0 3.88 2.107 6.254 5 7.796"/><path d="M19 17v-2a2 2 0 0 0-4 0v2"/><rect x="13" y="17" width="8" height="5" rx="1"/></svg>
+        </button>
+        <button class="nav-icon-btn" onclick="bkTransitionTo('/cart')" title="Keranjang" aria-label="Keranjang" data-i18n-title="nav.cart" data-i18n-aria-label="nav.cart">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg>
             <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
         </button>
     </div>
 </nav>
 
 <section class="hero">
-    <div class="hero-content">
-        <h1>Welcome to<br>barangkita</h1>
-        <p>Belanja Mudah, Harga Bersahabat, Barang Berkualitas</p>
-    </div>
+    <div class="hero-inner">
+        <div class="hero-content">
+            <h1 data-i18n-html="home.heroTitle">Selamat Datang di<br>barangkita</h1>
+            <p data-i18n="home.heroSubtitle">Belanja Mudah, Harga Bersahabat, Barang Berkualitas</p>
+        </div>
 
-    <div class="hero-image" id="heroImage">
-        <img src="/assets/icon-barangkita-final.png" alt="BarangKita"
-             onerror="this.parentElement.innerHTML=heroFallback()">
+        <div class="hero-image" id="heroImage">
+            <img src="/assets/icon-barangkita-final.png" alt="BarangKita"
+                 onerror="this.parentElement.innerHTML=heroFallback()">
+        </div>
     </div>
 </section>
 
-<section class="items-section">
+<section class="items-section" id="itemsSection">
+    <div id="searchStatusBar" class="search-status-bar" style="display:none;"></div>
     <div class="items-grid" id="itemsGrid">
         <div class="loading-state">
             <div class="spinner"></div>
-            <div>Memuat produk...</div>
+            <div data-i18n="common.loadingProducts">Memuat produk...</div>
         </div>
     </div>
 </section>
 
 <footer>
     <div class="footer-links">
-        <a href="/tentang-kami">Tentang Kami</a>
+        <a href="/tentang-kami" data-i18n="common.aboutUs" onclick="return bkTransitionLink(event, '/tentang-kami')">Tentang Kami</a>
     </div>
 
-    <div class="footer-bottom">
+    <div class="footer-bottom" data-i18n="common.footerRights">
         © 2026 Barang Kita. All rights reserved.
     </div>
 </footer>
@@ -495,14 +618,116 @@
         return 'Rp ' + Number(amount).toLocaleString('id-ID');
     }
 
+    const PRODUCT_PLACEHOLDER_SVG = `<div class="img-placeholder"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg></div>`;
+
+    let cachedItems = [];
+    let itemsLoadStatus = 'loading'; // 'loading' | 'loaded' | 'error'
+    let currentSearchKeyword = '';
+    let searchDebounceTimer = null;
+    let latestSearchRequestId = 0;
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function updateClearButtonVisibility() {
+        const input = document.getElementById('searchInput');
+        const btn = document.getElementById('clearSearchBtn');
+        if (input && btn) {
+            btn.classList.toggle('visible', input.value.length > 0);
+        }
+    }
+
+    function syncSearchUrl(keyword) {
+        const url = new URL(window.location.href);
+        if (keyword) {
+            url.searchParams.set('search', keyword);
+        } else {
+            url.searchParams.delete('search');
+        }
+        window.history.replaceState({}, '', url.pathname + url.search);
+    }
+
+    function renderSearchStatusBar() {
+        const bar = document.getElementById('searchStatusBar');
+        if (!bar) return;
+        if (!currentSearchKeyword || itemsLoadStatus !== 'loaded') {
+            bar.style.display = 'none';
+            return;
+        }
+        const safeKeyword = escapeHtml(currentSearchKeyword);
+        bar.innerHTML = `
+            <span>${t('home.searchResultsCount', { count: cachedItems.length, keyword: safeKeyword })}</span>
+            <button type="button" class="btn-reset-search" onclick="clearSearch()">${t('home.showAllProducts')}</button>
+        `;
+        bar.style.display = 'flex';
+    }
+
+    function renderItemsGrid() {
+        const grid = document.getElementById('itemsGrid');
+        renderSearchStatusBar();
+
+        if (itemsLoadStatus === 'loading') {
+            grid.innerHTML = `<div class="loading-state"><div class="spinner"></div><div>${t('common.loadingProducts')}</div></div>`;
+            return;
+        }
+        if (itemsLoadStatus === 'error') {
+            grid.innerHTML = `<div class="empty-state">${t('home.loadError')}</div>`;
+            return;
+        }
+        if (!cachedItems || cachedItems.length === 0) {
+            if (currentSearchKeyword) {
+                const safeKeyword = escapeHtml(currentSearchKeyword);
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div>${t('home.searchNoResults', { keyword: safeKeyword })}</div>
+                        <div class="empty-state-hint">${t('home.searchNoResultsHint')}</div>
+                        <button type="button" class="btn-reset-search" onclick="clearSearch()">${t('home.showAllProducts')}</button>
+                    </div>
+                `;
+            } else {
+                grid.innerHTML = `<div class="empty-state">${t('home.emptyItems')}</div>`;
+            }
+            return;
+        }
+
+        grid.innerHTML = cachedItems.map(item => `
+            <a class="item-card" href="/item-detail?id=${item.id_item}">
+                <div class="item-card-image">
+                    ${item.gambar_item
+                        ? `<img src="${item.gambar_item}" alt="${escapeHtml(item.nama_item)}"
+                                onerror="this.parentElement.innerHTML=PRODUCT_PLACEHOLDER_SVG">`
+                        : PRODUCT_PLACEHOLDER_SVG
+                    }
+                </div>
+                <div class="item-card-body">
+                    <div class="item-card-name">${escapeHtml(item.nama_item)}</div>
+                    <div class="item-card-seller">${t('common.by')} ${escapeHtml(item.adminUsername || 'BarangKita')}</div>
+                    <div class="item-card-price">${formatRupiah(item.harga)}</div>
+                    <button class="btn-detail">${t('common.viewDetail')}</button>
+                </div>
+            </a>
+        `).join('');
+    }
+
     // ── Fetch and render items ──
     async function loadItems(keyword = '') {
-        const grid = document.getElementById('itemsGrid');
-        grid.innerHTML = `<div class="loading-state"><div class="spinner"></div><div>Memuat produk...</div></div>`;
+        const trimmed = (keyword || '').trim();
+        currentSearchKeyword = trimmed;
+        syncSearchUrl(trimmed);
+
+        const requestId = ++latestSearchRequestId;
+        itemsLoadStatus = 'loading';
+        renderItemsGrid();
 
         try {
-            const url = keyword
-                ? `/api/items/search?keyword=${encodeURIComponent(keyword)}`
+            const url = trimmed
+                ? `/api/items/search?keyword=${encodeURIComponent(trimmed)}`
                 : '/api/items';
 
             // GRAB THE TOKEN FROM STORAGE
@@ -514,47 +739,67 @@
                     'Authorization': 'Bearer ' + token
                 }
             });
-            
+
+            if (requestId !== latestSearchRequestId) return;
+
             let items = await res.json();
 
-            items = items.filter(item => item.stok === null || item.stok > 0);
+            if (requestId !== latestSearchRequestId) return;
 
-            if (!items || items.length === 0) {
-                grid.innerHTML = `<div class="empty-state">No items yet :(</div>`;
-                return;
-            }
-
-            grid.innerHTML = items.map(item => `
-                <a class="item-card" href="/item-detail?id=${item.id_item}">
-                    <div class="item-card-image">
-                        ${item.gambar_item
-                            ? `<img src="${item.gambar_item}" alt="${item.nama_item}"
-                                    onerror="this.parentElement.innerHTML='<div class=\'img-placeholder\'>📦</div>'">`
-                            : `<div class="img-placeholder">📦</div>`
-                        }
-                    </div>
-                    <div class="item-card-body">
-                        <div class="item-card-name">${item.nama_item}</div>
-                        <div class="item-card-seller">by ${item.adminUsername || 'BarangKita'}</div>
-                        <div class="item-card-price">${formatRupiah(item.harga)}</div>
-                        <button class="btn-detail">Lihat Detail</button>
-                    </div>
-                </a>
-            `).join('');
+            cachedItems = items.filter(item => item.stok === null || item.stok > 0);
+            itemsLoadStatus = 'loaded';
+            renderItemsGrid();
 
         } catch (err) {
-            grid.innerHTML = `<div class="empty-state">Gagal memuat produk. Coba lagi nanti.</div>`;
+            if (requestId !== latestSearchRequestId) return;
+            itemsLoadStatus = 'error';
+            renderItemsGrid();
         }
     }
 
+    window.addEventListener('languageChanged', () => {
+        renderItemsGrid();
+    });
+
     // ── Search ──
-    function handleSearch(e) {
-        if (e.key === 'Enter') doSearch();
+    function handleSearchInput() {
+        updateClearButtonVisibility();
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+            doSearch(false);
+        }, 250);
     }
 
-    function doSearch() {
+    function handleSearch(e) {
+        if (e.key === 'Enter') {
+            clearTimeout(searchDebounceTimer);
+            doSearch(true);
+        } else if (e.key === 'Escape') {
+            clearSearch();
+        }
+    }
+
+    function doSearch(shouldScroll = false) {
         const keyword = document.getElementById('searchInput').value.trim();
+        updateClearButtonVisibility();
         loadItems(keyword);
+        if (shouldScroll && keyword) {
+            const section = document.getElementById('itemsSection');
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+    }
+
+    function clearSearch() {
+        clearTimeout(searchDebounceTimer);
+        const input = document.getElementById('searchInput');
+        if (input) {
+            input.value = '';
+            input.focus();
+        }
+        updateClearButtonVisibility();
+        loadItems('');
     }
 
     // ── Cart badge ──
@@ -613,6 +858,7 @@
     if (initialSearch) {
         // Fill the search bar and immediately load the filtered items
         document.getElementById('searchInput').value = initialSearch;
+        updateClearButtonVisibility();
         loadItems(initialSearch);
     } else {
         // Normal load

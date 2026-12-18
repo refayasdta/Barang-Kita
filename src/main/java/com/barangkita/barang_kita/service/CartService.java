@@ -16,6 +16,10 @@ public class CartService {
         return cartRepository.findByUserId(id_user);
     }
 
+    public boolean existsInCart(int id_user, int id_item) {
+        return !cartRepository.findByUserIdAndItemId(id_user, id_item).isEmpty();
+    }
+
     public Cart saveCart(Cart cart) {
         return cartRepository.save(cart);
     }

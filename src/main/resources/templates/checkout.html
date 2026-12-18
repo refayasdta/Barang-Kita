@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <script src="/js/i18n.js"></script>
     <script src="/js/auth-interceptor.js"></script>
+    <script src="/js/page-transition.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout - BarangKita</title>
+    <title>barangkita</title>
+    <link rel="icon" type="image/png" href="/assets/favicon-barangkita.png">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -23,13 +26,14 @@
         .nav-search input { width: 100%; padding: 10px 44px 10px 20px; border: 1.5px solid #e0dbd0; border-radius: 50px; font-size: 14px; font-family: 'Poppins', sans-serif; background: #fff; color: #333; outline: none; transition: border-color 0.2s; }
         .nav-search input:focus { border-color: #1A5FCC; }
         .nav-search input::placeholder { color: #aaa; }
-        .nav-search .search-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #888; font-size: 16px; cursor: pointer; }
+        .nav-search .search-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #888; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: color 0.2s; }
+        .nav-search .search-icon:hover { color: #1A5FCC; }
         .nav-icons { display: flex; align-items: center; gap: 20px; }
         .nav-icon-btn { background: none; border: none; cursor: pointer; position: relative; color: #444; font-size: 22px; display: flex; align-items: center; transition: color 0.2s; }
         .nav-icon-btn:hover { color: #1A5FCC; }
         .cart-badge { position: absolute; top: -6px; right: -8px; background: #F5A623; color: white; font-size: 10px; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-        .btn-admin-panel { display: none; align-items: center; gap: 6px; padding: 8px 18px; background: #1A5FCC; color: white; border: none; border-radius: 50px; font-size: 13px; font-weight: 700; font-family: 'Poppins', sans-serif; cursor: pointer; transition: background 0.2s; }
-        .btn-admin-panel:hover { background: #154fa8; }
+        .btn-admin-panel { display: none; align-items: center; justify-content: center; padding: 0; background: none; color: #444; border: none; cursor: pointer; transition: color 0.2s; }
+        .btn-admin-panel:hover { color: #1A5FCC; }
         @media (max-width: 768px) { .navbar { padding: 0 20px; } .nav-search { margin: 0 16px; } }
 
         /* CONTENT */
@@ -38,7 +42,6 @@
 
         /* ALAMAT */
         .alamat-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
-        .alamat-icon { width:32px; height:32px; background:#4DD9D5; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
         .alamat-title { font-size:17px; font-weight:700; color:#1a1a1a; }
         .alamat-name { font-size:14px; font-weight:700; color:#1a1a1a; margin-bottom:4px; }
         .alamat-detail { font-size:13px; color:#666; line-height:1.5; }
@@ -47,8 +50,8 @@
         /* ITEMS */
         .checkout-item { display:flex; align-items:center; gap:20px; }
         .checkout-item + .checkout-item { margin-top:16px; padding-top:16px; border-top:1px solid #f0ece0; }
-        .item-thumb { width:90px; height:90px; background:#EDEAEA; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; font-size:11px; color:#999; font-weight:600; text-align:center; padding:6px; }
-        .item-thumb img { width:100%; height:100%; object-fit:contain; padding:8px; }
+        .item-thumb { width:90px; height:90px; background:#EDEAEA; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; font-size:11px; color:#999; font-weight:600; text-align:center; }
+        .item-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
         .item-info { flex:1; }
         .item-info-name { font-size:14px; font-weight:600; color:#1a1a1a; margin-bottom:4px; line-height:1.4; }
         .item-info-sub { font-size:12px; color:#888; }
@@ -57,6 +60,38 @@
         .pricing-value { font-size:13px; color:#555; text-align:right; }
         .pricing-subtotal-label { font-size:11px; color:#aaa; text-align:right; margin-top:6px; }
         .pricing-subtotal { font-size:15px; font-weight:700; color:#1A5FCC; text-align:right; }
+
+        /* SHIPPING SELECTOR (RAJAONGKIR) */
+        .shipping-title { font-size:17px; font-weight:700; color:#1a1a1a; margin-bottom:4px; }
+        .shipping-subtitle { font-size:12px; color:#888; margin-bottom:16px; }
+        .dest-search-row { display:flex; gap:10px; position:relative; margin-bottom:14px; }
+        .dest-search-wrap { flex:1; position:relative; }
+        .dest-search-input { width:100%; padding:11px 16px; border:1.5px solid #e0dbd0; border-radius:12px; font-size:13px; font-family:'Poppins',sans-serif; color:#1a1a1a; outline:none; transition:border-color 0.2s; background:#fff; }
+        .dest-search-input:focus { border-color:#1A5FCC; }
+        .btn-dest-search { padding:0 20px; background:#1A5FCC; color:#fff; border:none; border-radius:12px; font-size:13px; font-weight:600; font-family:'Poppins',sans-serif; cursor:pointer; transition:background 0.2s; white-space:nowrap; }
+        .btn-dest-search:hover { background:#154fa8; }
+        .dest-dropdown { position:absolute; top:calc(100% + 6px); left:0; right:0; background:#fff; border:1.5px solid #e0dbd0; border-radius:12px; box-shadow:0 10px 28px rgba(0,0,0,0.12); z-index:50; max-height:240px; overflow-y:auto; display:none; }
+        .dest-dropdown.show { display:block; }
+        .dest-option { padding:10px 14px; font-size:13px; color:#333; cursor:pointer; border-bottom:1px solid #f4f1e8; transition:background 0.15s; }
+        .dest-option:last-child { border-bottom:none; }
+        .dest-option:hover { background:#EEF4FF; color:#1A5FCC; }
+        .dest-matched-pill { font-size:12px; color:#1A5FCC; background:#EEF4FF; padding:8px 14px; border-radius:10px; margin-bottom:14px; font-weight:500; display:none; }
+        .dest-matched-pill.show { display:block; }
+        .courier-list { display:flex; flex-direction:column; gap:10px; max-height:320px; overflow-y:auto; padding-right:4px; }
+        .courier-option { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 16px; border:1.5px solid #e8e3d6; border-radius:12px; cursor:pointer; transition:border-color 0.2s, background 0.2s; }
+        .courier-option:hover { border-color:#4DD9D5; background:#f9fdfd; }
+        .courier-option.selected { border-color:#1A5FCC; background:#EEF4FF; }
+        .courier-left { display:flex; align-items:center; gap:12px; }
+        .courier-radio { width:18px; height:18px; border-radius:50%; border:2px solid #ccc; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+        .courier-option.selected .courier-radio { border-color:#1A5FCC; }
+        .courier-option.selected .courier-radio::after { content:''; width:10px; height:10px; border-radius:50%; background:#1A5FCC; }
+        .courier-name { font-size:14px; font-weight:700; color:#1a1a1a; }
+        .courier-meta { font-size:12px; color:#777; margin-top:2px; }
+        .courier-price { font-size:15px; font-weight:700; color:#1A5FCC; white-space:nowrap; }
+        .shipping-notice { font-size:13px; color:#777; padding:14px 16px; background:#F8F6F0; border-radius:12px; line-height:1.5; }
+        .shipping-notice.warn { background:#FEF9E7; color:#9A6700; border:1px solid #F7DC6F; }
+        .shipping-loading { display:flex; align-items:center; gap:12px; padding:14px 4px; font-size:13px; color:#777; }
+        .shipping-loading .mini-spinner { width:20px; height:20px; border:2.5px solid #e0dbd0; border-top-color:#1A5FCC; border-radius:50%; animation:spin 0.8s linear infinite; flex-shrink:0; }
 
         /* RINGKASAN */
         .ringkasan-title { font-size:17px; font-weight:700; color:#1a1a1a; margin-bottom:20px; }
@@ -90,25 +125,29 @@
 <body>
 
 <nav class="navbar">
-    <a href="/home" class="nav-logo" id="navLogo">
+    <a href="/home" class="nav-logo" id="navLogo" onclick="return bkTransitionLink(event, '/home')">
         <img src="/assets/logo-barangkita-final.png" alt="BarangKita"
-             onerror="this.parentElement.innerHTML='<div class=\'nav-logo-fallback\'><span class=\'logo-icon\'>🚶</span><span class=\'logo-name\'>barangkita</span></div>'">
+             onerror="this.parentElement.innerHTML='<div class=\'nav-logo-fallback\'><span class=\'logo-name\'>barangkita</span></div>'">
     </a>
 
     <div class="nav-search">
-        <input type="text" id="searchInput" placeholder="Cari produk..."
-               onkeydown="if(event.key==='Enter') window.location.href='/home?search='+this.value"/>
-        <span class="search-icon"
-              onclick="window.location.href='/home?search='+document.getElementById('searchInput').value">🔍</span>
+        <input type="text" id="searchInput" placeholder="Cari produk..." data-i18n-placeholder="nav.searchPlaceholder"
+               onkeydown="if(event.key==='Enter') bkSlideTo('/home?search='+encodeURIComponent(this.value.trim()))"/>
+        <span class="search-icon" title="Cari" data-i18n-title="nav.searchTitle"
+              onclick="bkSlideTo('/home?search='+encodeURIComponent(document.getElementById('searchInput').value.trim()))">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </span>
     </div>
 
     <div class="nav-icons">
-        <button class="nav-icon-btn" onclick="window.location.href='/profile'" title="Profile">👤</button>
-        <button class="btn-admin-panel" id="adminPanelBtn" onclick="window.location.href='/admin-dashboard'">
-            ⚙ Admin Panel
+        <button class="nav-icon-btn" onclick="bkTransitionTo('/profile')" title="Profile" aria-label="Profile" data-i18n-title="nav.profile" data-i18n-aria-label="nav.profile">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
         </button>
-        <button class="nav-icon-btn" onclick="window.location.href='/cart'" title="Keranjang">
-            🛒
+        <button class="btn-admin-panel" id="adminPanelBtn" onclick="bkSlideTo('/admin-dashboard')" title="Admin Panel" aria-label="Admin Panel" data-i18n-title="nav.adminPanel" data-i18n-aria-label="nav.adminPanel">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9.807V6a1 1 0 0 0-1-1c-2 0-4.49-1.19-6.24-2.72a1.17 1.17 0 0 0-1.52 0C9.5 3.8 7 5 5 5a1 1 0 0 0-1 1v7c0 3.88 2.107 6.254 5 7.796"/><path d="M19 17v-2a2 2 0 0 0-4 0v2"/><rect x="13" y="17" width="8" height="5" rx="1"/></svg>
+        </button>
+        <button class="nav-icon-btn" onclick="bkTransitionTo('/cart')" title="Keranjang" aria-label="Keranjang" data-i18n-title="nav.cart" data-i18n-aria-label="nav.cart">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg>
             <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
         </button>
     </div>
@@ -117,7 +156,7 @@
 <div class="checkout-content" id="checkoutContent">
     <div class="loading-state">
         <div class="spinner"></div>
-        <div>Memuat data checkout...</div>
+        <div data-i18n="checkout.loading">Memuat data checkout...</div>
     </div>
 </div>
 
@@ -145,6 +184,21 @@
     let checkoutCartItems = [];
     let itemDetailsMap = {};
     let userProfile = {};
+    let currentSubtotal = 0;
+    let totalWeightGrams = 1000;
+    let shippingOptions = [];
+    let selectedShippingIndex = -1;
+    let destSearchResults = [];
+    let pageRendered = false;
+    let matchedDestLabel = '';
+    let lastShippingNotice = null; // { key, rawMsg, isWarn }
+    let dropdownListenerAttached = false;
+    let isSearchingDest = false;
+    let lastDestSearchAt = 0;
+
+    function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
 
     async function init() {
         const checkoutIds = JSON.parse(localStorage.getItem('checkoutIds') || '[]');
@@ -170,7 +224,7 @@
             });
             const allCarts = await res.json();
             checkoutCartItems = allCarts.filter(c => checkoutIds.includes(c.id_cart));
-        } catch(e) { showToast('❌ Gagal memuat data cart'); return; }
+        } catch(e) { showToast(t('checkout.loadCartError')); return; }
 
         // Load item details
         await Promise.all(checkoutCartItems.map(async (c) => {
@@ -184,23 +238,30 @@
             }
         }));
 
-        renderPage();
+        renderPage(true);
     }
 
-    function renderPage() {
+    function renderPage(autoCalcShipping = false) {
+        const existingInput = document.getElementById('destSearchInput');
+        const preservedDestInput = existingInput ? existingInput.value : (userProfile.alamat || '');
+
         let subtotal = 0;
+        let totalQty = 0;
         checkoutCartItems.forEach(c => {
             const item = itemDetailsMap[c.id_item] || {};
-            subtotal += (item.harga || 0) * (c.jumlah || 1);
+            const qty = c.jumlah || 1;
+            subtotal += (item.harga || 0) * qty;
+            totalQty += qty;
         });
-        const shipping = 0;
-        const total = subtotal + shipping;
+        currentSubtotal = subtotal;
+        totalWeightGrams = Math.max(1, totalQty) * 1000;
+        const weightDisplay = (totalWeightGrams / 1000).toFixed(1).replace(/\.0$/, '');
 
         const hasAddress = userProfile.alamat || userProfile.nama;
         const alamatHTML = hasAddress ? `
-            <div class="alamat-name">${userProfile.nama || '-'} (${userProfile.no_telepon || '-'})</div>
-            <div class="alamat-detail">${userProfile.alamat || 'Alamat belum diatur'}</div>
-        ` : `<div class="alamat-empty">Alamat belum diatur. Silakan update profil Anda.</div>`;
+            <div class="alamat-name">${escapeHtml(userProfile.nama || '-')} (${escapeHtml(userProfile.no_telepon || '-')})</div>
+            <div class="alamat-detail">${escapeHtml(userProfile.alamat || t('checkout.addressNotSet'))}</div>
+        ` : `<div class="alamat-empty">${t('checkout.addressEmptyPrompt')}</div>`;
 
         const itemsHTML = checkoutCartItems.map(c => {
             const item = itemDetailsMap[c.id_item] || {};
@@ -211,18 +272,18 @@
             <div class="checkout-item">
                 <div class="item-thumb">
                     ${item.gambar_item
-                        ? `<img src="/images/${item.gambar_item}" alt="${item.nama_item || ''}"
-                                onerror="this.parentElement.textContent='${(item.nama_item||'Produk').replace(/'/g,"\\'")}'">`
-                        : item.nama_item || 'Produk'}
+                        ? `<img src="${item.gambar_item.startsWith('http') || item.gambar_item.startsWith('/') ? item.gambar_item : '/images/' + item.gambar_item}" alt="${escapeHtml(item.nama_item || '')}"
+                                onerror="this.parentElement.textContent='${(item.nama_item || t('common.product')).replace(/'/g,"\\'")}'">`
+                        : escapeHtml(item.nama_item || t('common.product'))}
                 </div>
                 <div class="item-info">
-                    <div class="item-info-name">${item.nama_item || 'Produk tidak ditemukan'}</div>
-                    <div class="item-info-sub">Jumlah: ${qty}</div>
+                    <div class="item-info-name">${escapeHtml(item.nama_item || t('common.productNotFound'))}</div>
+                    <div class="item-info-sub">${t('checkout.qty', { qty })}</div>
                 </div>
                 <div class="item-pricing">
-                    <div class="pricing-label">Harga Satuan</div>
+                    <div class="pricing-label">${t('checkout.unitPrice')}</div>
                     <div class="pricing-value">${formatRupiah(harga)}</div>
-                    <div class="pricing-subtotal-label">Subtotal</div>
+                    <div class="pricing-subtotal-label">${t('common.subtotal')}</div>
                     <div class="pricing-subtotal">${formatRupiah(subtotalItem)}</div>
                 </div>
             </div>`;
@@ -231,36 +292,271 @@
         document.getElementById('checkoutContent').innerHTML = `
             <div class="card">
                 <div class="alamat-header">
-                    <div class="alamat-icon">📍</div>
-                    <div class="alamat-title">Alamat Pengiriman</div>
+                    <div class="alamat-title">${t('checkout.shippingAddress')}</div>
                 </div>
                 ${alamatHTML}
             </div>
             <div class="card">${itemsHTML}</div>
             <div class="card">
-                <div class="ringkasan-title">Ringkasan Pembayaran</div>
+                <div class="shipping-title">${t('checkout.shippingOptionsTitle')}</div>
+                <div class="shipping-subtitle">${t('checkout.shippingOptionsSub', { weight: weightDisplay })}</div>
+                <div class="dest-search-row">
+                    <div class="dest-search-wrap">
+                        <input type="text" id="destSearchInput" class="dest-search-input"
+                               maxlength="60"
+                               value="${escapeHtml(preservedDestInput)}"
+                               placeholder="${escapeHtml(t('checkout.destPlaceholder'))}"
+                               onkeydown="if(event.key==='Enter'){ event.preventDefault(); searchDestination(); }" />
+                        <div class="dest-dropdown" id="destDropdown"></div>
+                    </div>
+                    <button type="button" id="destSearchBtn" class="btn-dest-search" onclick="searchDestination()">${t('checkout.searchDestBtn')}</button>
+                </div>
+                <div class="dest-matched-pill" id="destMatchedPill"></div>
+                <div id="courierOptionsContainer">
+                    <div class="shipping-notice">${t('checkout.enterDestNotice')}</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="ringkasan-title">${t('checkout.paymentSummary')}</div>
                 <div class="ringkasan-row">
-                    <span class="ringkasan-label">Subtotal Produk</span>
+                    <span class="ringkasan-label">${t('checkout.productSubtotal')}</span>
                     <span class="ringkasan-value">${formatRupiah(subtotal)}</span>
                 </div>
                 <div class="ringkasan-row">
-                    <span class="ringkasan-label">Subtotal Pengiriman</span>
-                    <span class="ringkasan-value">${formatRupiah(shipping)}</span>
+                    <span class="ringkasan-label">${t('checkout.shippingSubtotal')}</span>
+                    <span class="ringkasan-value" id="shippingCostDisplay">-</span>
                 </div>
                 <div class="divider-line"></div>
                 <div class="total-row">
-                    <span class="total-row-label">Total Pembayaran</span>
-                    <span class="total-row-amount">${formatRupiah(total)}</span>
+                    <span class="total-row-label">${t('checkout.totalPayment')}</span>
+                    <span class="total-row-amount" id="totalAmountDisplay">${formatRupiah(subtotal)}</span>
                 </div>
                 <div class="action-buttons">
-                    <button class="btn-back-cart" onclick="window.location.href='/cart'">Kembali ke Keranjang</button>
-                    <button class="btn-konfirmasi" onclick="confirmPayment(${total})">Konfirmasi Pembayaran</button>
+                    <button class="btn-back-cart" onclick="bkSlideTo('/cart')">${t('checkout.backToCart')}</button>
+                    <button class="btn-konfirmasi" id="confirmBtn" onclick="confirmPayment()" disabled>${t('checkout.confirmPayment')}</button>
                 </div>
             </div>`;
+
+        pageRendered = true;
+
+        if (!dropdownListenerAttached) {
+            dropdownListenerAttached = true;
+            document.addEventListener('click', (e) => {
+                const wrap = document.querySelector('.dest-search-wrap');
+                const dd = document.getElementById('destDropdown');
+                if (wrap && dd && !wrap.contains(e.target)) {
+                    dd.classList.remove('show');
+                }
+            });
+        }
+
+        if (matchedDestLabel) {
+            const pill = document.getElementById('destMatchedPill');
+            if (pill) {
+                pill.textContent = t('checkout.destDetected', { label: matchedDestLabel });
+                pill.classList.add('show');
+            }
+        }
+
+        if (shippingOptions.length > 0) {
+            renderCourierOptions();
+            updateTotalsUI();
+        } else if (lastShippingNotice) {
+            const msg = lastShippingNotice.key ? t(lastShippingNotice.key) : lastShippingNotice.rawMsg;
+            document.getElementById('courierOptionsContainer').innerHTML =
+                `<div class="shipping-notice ${lastShippingNotice.isWarn ? 'warn' : ''}">${escapeHtml(msg)}</div>`;
+            updateTotalsUI();
+        } else if (autoCalcShipping && userProfile.alamat && userProfile.alamat.trim().length >= 2) {
+            calculateShippingRates({ destinationSearch: userProfile.alamat.trim() });
+        }
     }
 
-    // ── Confirm Payment — now sends orderItems ──
-    async function confirmPayment(totalPembayaran) {
+    function getRateLimitI18nKey(code) {
+        switch (code) {
+            case 'DAILY_GLOBAL_LIMIT': return 'checkout.rateLimitGlobalDaily';
+            case 'USER_DAILY_LIMIT': return 'checkout.rateLimitUserDaily';
+            case 'USER_BURST_LIMIT': return 'checkout.rateLimitBurst';
+            default: return 'checkout.rateLimitEndpoint';
+        }
+    }
+
+    async function searchDestination() {
+        if (isSearchingDest) return;
+        const now = Date.now();
+        if (now - lastDestSearchAt < 1200) return;
+
+        const input = document.getElementById('destSearchInput');
+        const dd = document.getElementById('destDropdown');
+        const searchBtn = document.getElementById('destSearchBtn');
+        const query = input ? input.value.trim() : '';
+        if (query.length < 2) {
+            showToast(t('checkout.minCharsToast'));
+            return;
+        }
+        isSearchingDest = true;
+        lastDestSearchAt = now;
+        if (searchBtn) searchBtn.disabled = true;
+        dd.innerHTML = `<div class="dest-option">${t('checkout.searchingRegion')}</div>`;
+        dd.classList.add('show');
+        try {
+            const res = await fetch(`/api/shipping/destinations?search=${encodeURIComponent(query)}`, {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                dd.classList.remove('show');
+                if (res.status === 429) {
+                    const key = getRateLimitI18nKey(data.code);
+                    renderShippingNotice(null, key, true);
+                    showToast(t(key));
+                    return;
+                }
+                renderShippingNotice(data.error || null, data.error ? null : 'checkout.searchDestError', data.configured === false);
+                return;
+            }
+            destSearchResults = Array.isArray(data) ? data : [];
+            if (destSearchResults.length === 0) {
+                dd.innerHTML = `<div class="dest-option">${t('checkout.regionNotFound')}</div>`;
+                return;
+            }
+            dd.innerHTML = destSearchResults.map((d, idx) =>
+                `<div class="dest-option" onclick="selectDestination(${idx})">${escapeHtml(d.label)}</div>`
+            ).join('');
+        } catch (err) {
+            dd.classList.remove('show');
+            renderShippingNotice(null, 'checkout.searchConnError', false);
+        } finally {
+            isSearchingDest = false;
+            if (searchBtn) searchBtn.disabled = false;
+        }
+    }
+
+    function selectDestination(idx) {
+        const dest = destSearchResults[idx];
+        if (!dest) return;
+        document.getElementById('destSearchInput').value = dest.label;
+        document.getElementById('destDropdown').classList.remove('show');
+        calculateShippingRates({ destinationId: dest.id, destinationLabel: dest.label });
+    }
+
+    function renderShippingNotice(rawMsg, i18nKey, isWarn) {
+        shippingOptions = [];
+        selectedShippingIndex = -1;
+        lastShippingNotice = { key: i18nKey, rawMsg: rawMsg, isWarn: isWarn };
+        const msg = i18nKey ? t(i18nKey) : rawMsg;
+        document.getElementById('courierOptionsContainer').innerHTML =
+            `<div class="shipping-notice ${isWarn ? 'warn' : ''}">${escapeHtml(msg)}</div>`;
+        updateTotalsUI();
+    }
+
+    async function calculateShippingRates(params) {
+        const container = document.getElementById('courierOptionsContainer');
+        const pill = document.getElementById('destMatchedPill');
+        container.innerHTML = `<div class="shipping-loading"><div class="mini-spinner"></div><span>${t('checkout.calculatingShipping')}</span></div>`;
+        shippingOptions = [];
+        selectedShippingIndex = -1;
+        lastShippingNotice = null;
+        updateTotalsUI();
+
+        try {
+            const res = await fetch('/api/shipping/calculate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify({
+                    destinationId: params.destinationId || null,
+                    destinationLabel: params.destinationLabel || null,
+                    destinationSearch: params.destinationSearch || null,
+                    weight: totalWeightGrams
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                matchedDestLabel = '';
+                pill.classList.remove('show');
+                if (res.status === 429) {
+                    const key = getRateLimitI18nKey(data.code);
+                    renderShippingNotice(null, key, true);
+                    showToast(t(key));
+                    return;
+                }
+                renderShippingNotice(data.error || null, data.error ? null : 'checkout.calcError', data.configured === false);
+                return;
+            }
+
+            if (data.destination && data.destination.label) {
+                matchedDestLabel = data.destination.label;
+                pill.textContent = t('checkout.destDetected', { label: matchedDestLabel });
+                pill.classList.add('show');
+            } else {
+                matchedDestLabel = '';
+                pill.classList.remove('show');
+            }
+
+            shippingOptions = Array.isArray(data.options) ? data.options : [];
+            if (shippingOptions.length === 0) {
+                renderShippingNotice(data.message || null, data.message ? null : 'checkout.noCouriers', false);
+                return;
+            }
+
+            selectedShippingIndex = 0;
+            renderCourierOptions();
+            updateTotalsUI();
+        } catch (err) {
+            matchedDestLabel = '';
+            pill.classList.remove('show');
+            renderShippingNotice(null, 'checkout.shippingServerError', false);
+        }
+    }
+
+    function renderCourierOptions() {
+        const container = document.getElementById('courierOptionsContainer');
+        container.innerHTML = `<div class="courier-list">${shippingOptions.map((opt, idx) => `
+            <div class="courier-option ${idx === selectedShippingIndex ? 'selected' : ''}" onclick="selectCourier(${idx})">
+                <div class="courier-left">
+                    <div class="courier-radio"></div>
+                    <div>
+                        <div class="courier-name">${escapeHtml(opt.displayName)}</div>
+                        <div class="courier-meta">${escapeHtml(opt.description || '')}${opt.etd ? ' · ' + t('checkout.estPrefix') + ' ' + escapeHtml(opt.etd) : ''}</div>
+                    </div>
+                </div>
+                <div class="courier-price">${formatRupiah(opt.cost)}</div>
+            </div>
+        `).join('')}</div>`;
+    }
+
+    function selectCourier(idx) {
+        selectedShippingIndex = idx;
+        renderCourierOptions();
+        updateTotalsUI();
+    }
+
+    function updateTotalsUI() {
+        const selected = selectedShippingIndex >= 0 ? shippingOptions[selectedShippingIndex] : null;
+        const shippingCost = selected ? Number(selected.cost || 0) : 0;
+        const total = currentSubtotal + shippingCost;
+
+        const shipEl = document.getElementById('shippingCostDisplay');
+        const totalEl = document.getElementById('totalAmountDisplay');
+        const btn = document.getElementById('confirmBtn');
+
+        if (shipEl) shipEl.textContent = selected ? formatRupiah(shippingCost) : '-';
+        if (totalEl) totalEl.textContent = formatRupiah(total);
+        if (btn) btn.disabled = !selected;
+    }
+
+    // ── Confirm Payment — sends orderItems, kurir, ongkos_kirim ──
+    async function confirmPayment() {
+        const selected = selectedShippingIndex >= 0 ? shippingOptions[selectedShippingIndex] : null;
+        if (!selected) {
+            showToast(t('checkout.selectShippingFirst'));
+            return;
+        }
+
+        const shippingCost = Number(selected.cost || 0);
+        const totalPembayaran = currentSubtotal + shippingCost;
         const userPayload = getUserFromToken(token);
         const userId = userPayload.id_akun || null;
 
@@ -276,6 +572,12 @@
             };
         });
 
+        const btn = document.getElementById('confirmBtn');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = t('checkout.processing');
+        }
+
         try {
             const res = await fetch('/api/orders', {
                 method: 'POST',
@@ -286,12 +588,15 @@
                 body: JSON.stringify({
                     id_user: userId,
                     total_pembayaran: totalPembayaran,
+                    ongkos_kirim: shippingCost,
+                    kurir: selected.displayName,
                     status: 'PENDING',
                     orderItems: orderItems
                 })
             });
 
             if (!res.ok) throw new Error('Failed');
+            const savedOrder = await res.json();
 
             // Delete checked-out cart items
             await Promise.all(checkoutCartItems.map(c =>
@@ -303,13 +608,22 @@
 
             localStorage.removeItem('checkoutIds');
             
-            // ✅ REDIRECT TO THE NEW PAYMENT PAGE
-            window.location.href = `/final-checkout?total=${totalPembayaran}`;
+            // REDIRECT TO THE NEW PAYMENT PAGE WITH ORDER ID
+            const orderIdParam = savedOrder && savedOrder.id_order ? `orderId=${savedOrder.id_order}&` : '';
+            bkSlideTo(`/final-checkout?${orderIdParam}total=${totalPembayaran}`);
 
         } catch(err) {
-            showToast('❌ Gagal memproses pesanan. Coba lagi.');
+            showToast(t('checkout.orderFailed'));
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = t('checkout.confirmPayment');
+            }
         }
     }
+
+    window.addEventListener('languageChanged', () => {
+        if (pageRendered) renderPage(false);
+    });
 
     init();
 </script>

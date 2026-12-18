@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <script src="/js/i18n.js"></script>
     <script src="/js/auth-interceptor.js"></script>
+    <script src="/js/page-transition.js"></script>
     <meta name="view-transition" content="same-origin">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - BarangKita</title>
+    <title>barangkita</title>
+    <link rel="icon" type="image/png" href="/assets/favicon-barangkita.png">
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -30,35 +33,15 @@
         .nav-search input { width: 100%; padding: 10px 44px 10px 20px; border: 1.5px solid #e0dbd0; border-radius: 50px; font-size: 14px; font-family: 'Poppins', sans-serif; background: #fff; color: #333; outline: none; transition: border-color 0.2s; }
         .nav-search input:focus { border-color: #1A5FCC; }
         .nav-search input::placeholder { color: #aaa; }
-        .nav-search .search-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #888; font-size: 16px; cursor: pointer; }
+        .nav-search .search-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #888; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: color 0.2s; }
+        .nav-search .search-icon:hover { color: #1A5FCC; }
         .nav-icons { display: flex; align-items: center; gap: 20px; }
         .nav-icon-btn { background: none; border: none; cursor: pointer; position: relative; color: #444; font-size: 22px; display: flex; align-items: center; transition: color 0.2s; }
         .nav-icon-btn:hover { color: #1A5FCC; }
         .cart-badge { position: absolute; top: -6px; right: -8px; background: #F5A623; color: white; font-size: 10px; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-        .btn-admin-panel { display: none; align-items: center; gap: 6px; padding: 8px 18px; background: #1A5FCC; color: white; border: none; border-radius: 50px; font-size: 13px; font-weight: 700; font-family: 'Poppins', sans-serif; cursor: pointer; transition: background 0.2s; }
-        .btn-admin-panel:hover { background: #154fa8; }
+        .btn-admin-panel { display: none; align-items: center; justify-content: center; padding: 0; background: none; color: #444; border: none; cursor: pointer; transition: color 0.2s; }
+        .btn-admin-panel:hover { color: #1A5FCC; }
         @media (max-width: 768px) { .navbar { padding: 0 20px; } .nav-search { margin: 0 16px; } }
-
-        .btn-lihat-pesanan {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 9px 20px;
-            background: transparent;
-            color: #4DD9D5;
-            border: 2px solid #4DD9D5;
-            border-radius: 50px;
-            font-size: 13px;
-            font-weight: 700;
-            font-family: 'Poppins', sans-serif;
-            cursor: pointer;
-            transition: background 0.2s, color 0.2s;
-        }
-
-        .btn-lihat-pesanan:hover {
-            background: #4DD9D5;
-            color: white;
-        }
 
         /* ══════════════════════════════
            CONTENT
@@ -151,14 +134,18 @@
         }
 
         .item-thumb img {
-            width: 75%;
-            height: 75%;
-            object-fit: contain;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .item-thumb .thumb-placeholder {
-            font-size: 32px;
-            opacity: 0.4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            opacity: 0.45;
         }
 
         /* Item Info */
@@ -290,11 +277,246 @@
         .modal {
             background: white;
             border-radius: 20px;
-            padding: 36px;
-            width: 100%;
-            max-width: 520px;
+            padding: 32px;
+            width: 94%;
+            max-width: 880px;
+            max-height: 92vh;
+            overflow-y: auto;
             box-shadow: 0 20px 60px rgba(0,0,0,0.2);
             animation: modalIn 0.25s ease;
+        }
+
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .preview-column {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            position: sticky;
+            top: 0;
+        }
+
+        .preview-section-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        /* Live Published Card Preview (matches home.html .item-card) */
+        .preview-card {
+            background: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.09);
+            border: 1px solid #eee9dc;
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        .preview-card-image {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #EDEAEA;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .preview-card-image canvas,
+        .preview-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .preview-card-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #999;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .preview-card-body {
+            padding: 16px 18px 20px;
+            font-family: 'Poppins', 'Nunito', sans-serif;
+        }
+
+        .preview-card-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .preview-card-seller {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        .preview-card-price {
+            font-size: 16px;
+            font-weight: 800;
+            color: #1A5FCC;
+            margin-bottom: 14px;
+        }
+
+        .preview-card-btn {
+            width: 100%;
+            padding: 10px;
+            background: #4DD9D5;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .preview-hint {
+            font-size: 11px;
+            color: #888;
+            text-align: center;
+        }
+
+        /* Interactive 1:1 Image Cropper */
+        .cropper-box {
+            margin-top: 12px;
+            padding: 14px;
+            background: #F7F5EE;
+            border: 1.5px solid #e4decb;
+            border-radius: 14px;
+            display: none;
+        }
+
+        .cropper-box.show { display: block; }
+
+        .cropper-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .cropper-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: #333;
+        }
+
+        .cropper-sub {
+            font-size: 11px;
+            color: #777;
+        }
+
+        .cropper-stage-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .cropper-stage {
+            width: 220px;
+            height: 220px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            background: #222;
+            border: 2px solid #4DD9D5;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+        }
+
+        .cropper-stage.dragging { cursor: grabbing; }
+
+        .cropper-stage canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
+        }
+
+        .cropper-grid {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(to right, rgba(255,255,255,0.28) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.28) 1px, transparent 1px);
+            background-size: 33.333% 33.333%;
+        }
+
+        .cropper-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cropper-controls label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #555;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .cropper-controls input[type="range"] {
+            flex: 1;
+            padding: 0;
+            background: transparent;
+            accent-color: #1A5FCC;
+            cursor: pointer;
+        }
+
+        .cropper-zoom-val {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1A5FCC;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        .btn-crop-reset {
+            padding: 6px 12px;
+            background: #ffffff;
+            color: #555;
+            border: 1.5px solid #ddd;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .btn-crop-reset:hover {
+            border-color: #1A5FCC;
+            color: #1A5FCC;
+        }
+
+        @media (max-width: 780px) {
+            .modal-grid { grid-template-columns: 1fr; }
+            .preview-column { position: static; }
         }
 
         @keyframes modalIn {
@@ -398,7 +620,6 @@
             animation: modalIn 0.25s ease;
         }
 
-        .confirm-modal .icon { font-size: 48px; margin-bottom: 16px; }
         .confirm-modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 10px; }
         .confirm-modal p { font-size: 14px; color: #666; margin-bottom: 24px; }
 
@@ -445,26 +666,30 @@
 <body>
 
 <nav class="navbar">
-    <a href="/home" class="nav-logo" id="navLogo">
+    <a href="/home" class="nav-logo" id="navLogo" onclick="return bkTransitionLink(event, '/home')">
         <img src="/assets/logo-barangkita-final.png" alt="BarangKita"
-             onerror="this.parentElement.innerHTML='<div class=\'nav-logo-fallback\'><span class=\'logo-icon\'>🚶</span><span class=\'logo-name\'>barangkita</span></div>'">
+             onerror="this.parentElement.innerHTML='<div class=\'nav-logo-fallback\'><span class=\'logo-name\'>barangkita</span></div>'">
     </a>
 
     <div class="nav-search">
-        <input type="text" id="searchInput" placeholder="Cari produk..."
-               onkeydown="if(event.key==='Enter') window.location.href='/home?search='+this.value"/>
-        <span class="search-icon"
-              onclick="window.location.href='/home?search='+document.getElementById('searchInput').value">🔍</span>
+        <input type="text" id="searchInput" placeholder="Cari produk..." data-i18n-placeholder="nav.searchPlaceholder"
+               onkeydown="if(event.key==='Enter') bkSlideTo('/home?search='+encodeURIComponent(this.value.trim()))"/>
+        <span class="search-icon" title="Cari" data-i18n-title="nav.searchTitle"
+              onclick="bkSlideTo('/home?search='+encodeURIComponent(document.getElementById('searchInput').value.trim()))">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </span>
     </div>
 
     <div class="nav-icons">
-        <button class="btn-lihat-pesanan" onclick="window.location.href='/admin-orders'">
-            📋 Lihat Pesanan
+        <button class="nav-icon-btn" onclick="bkSlideTo('/admin-orders')" title="Lihat Pesanan" aria-label="Lihat Pesanan" data-i18n-title="nav.viewOrders" data-i18n-aria-label="nav.viewOrders">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.5"/><path d="M16 4h2a2 2 0 0 1 1.73 1"/><path d="M8 18h1"/><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg>
         </button>
         
-        <button class="nav-icon-btn" onclick="window.location.href='/profile'" title="Profile">👤</button>
-        <button class="nav-icon-btn" onclick="window.location.href='/cart'" title="Keranjang">
-            🛒
+        <button class="nav-icon-btn" onclick="bkTransitionTo('/profile')" title="Profile" aria-label="Profile" data-i18n-title="nav.profile" data-i18n-aria-label="nav.profile">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+        </button>
+        <button class="nav-icon-btn" onclick="bkTransitionTo('/cart')" title="Keranjang" aria-label="Keranjang" data-i18n-title="nav.cart" data-i18n-aria-label="nav.cart">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg>
             <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
         </button>
     </div>
@@ -474,10 +699,10 @@
 
     <div class="header-card">
         <div class="header-card-left">
-            <h2>Inventaris Produk</h2>
-            <p id="itemCount">Memuat data...</p>
+            <h2 data-i18n="adminDash.inventoryTitle">Inventaris Produk</h2>
+            <p id="itemCount" data-i18n="common.loadingData">Memuat data...</p>
         </div>
-        <button class="btn-tambah" onclick="openAddModal()">
+        <button class="btn-tambah" onclick="openAddModal()" data-i18n="adminDash.addNewProduct">
             + Tambah Produk Baru
         </button>
     </div>
@@ -485,7 +710,7 @@
     <div class="items-list" id="itemsList">
         <div class="empty-state">
             <div class="spinner"></div>
-            <div style="margin-top:12px; color:#aaa;">Memuat produk...</div>
+            <div style="margin-top:12px; color:#aaa;" data-i18n="common.loadingProducts">Memuat produk...</div>
         </div>
     </div>
 
@@ -493,46 +718,89 @@
 
 <div class="modal-overlay" id="itemModal">
     <div class="modal">
-        <h3 id="modalTitle">Tambah Produk Baru</h3>
+        <h3 id="modalTitle" data-i18n="adminDash.modalAddTitle">Tambah Produk Baru</h3>
 
-        <div class="modal-field">
-            <label>Nama Produk</label>
-            <input type="text" id="field-nama" placeholder="Masukkan nama produk" />
-        </div>
-        <div class="modal-field">
-            <label>Harga (Rp)</label>
-            <input type="number" id="field-harga" placeholder="Contoh: 150000" />
-        </div>
-        <div class="modal-field">
-            <label>Stok Produk</label>
-            <input type="number" id="field-stok" placeholder="Contoh: 10" value="1" min="0" />
-        </div>
-        <div class="modal-field">
-            <label>Deskripsi</label>
-            <textarea id="field-deskripsi" rows="3" placeholder="Deskripsi produk..."></textarea>
-        </div>
-        <div class="modal-field">
-            <label>Upload Gambar Produk (Opsional)</label>
-            <input type="file" id="itemImageFile" accept="image/png, image/jpeg, image/jpg" style="padding: 10px; background: #fff; border: 2px dashed #4DD9D5;" />
-            <small style="color: #888; font-size: 11px; margin-top: 4px; display: block;">Jika kosong, gambar lama (saat edit) tidak akan berubah.</small>
+        <div class="modal-grid">
+            <div class="modal-form-col">
+                <div class="modal-field">
+                    <label data-i18n="adminDash.fieldName">Nama Produk</label>
+                    <input type="text" id="field-nama" placeholder="Masukkan nama produk" data-i18n-placeholder="adminDash.fieldNamePlaceholder" oninput="updateCardPreview()" />
+                </div>
+                <div class="modal-field">
+                    <label data-i18n="adminDash.fieldPrice">Harga (Rp)</label>
+                    <input type="number" id="field-harga" placeholder="Contoh: 150000" data-i18n-placeholder="adminDash.fieldPricePlaceholder" oninput="updateCardPreview()" />
+                </div>
+                <div class="modal-field">
+                    <label data-i18n="adminDash.fieldStock">Stok Produk</label>
+                    <input type="number" id="field-stok" placeholder="Contoh: 10" data-i18n-placeholder="adminDash.fieldStockPlaceholder" value="1" min="0" />
+                </div>
+                <div class="modal-field">
+                    <label data-i18n="adminDash.fieldDesc">Deskripsi</label>
+                    <textarea id="field-deskripsi" rows="3" placeholder="Deskripsi produk..." data-i18n-placeholder="adminDash.fieldDescPlaceholder"></textarea>
+                </div>
+                <div class="modal-field">
+                    <label data-i18n="adminDash.fieldImage">Upload Gambar Produk (Opsional)</label>
+                    <input type="file" id="itemImageFile" accept="image/png, image/jpeg, image/jpg, image/webp" onchange="handleImageUpload(event)" style="padding: 10px; background: #fff; border: 2px dashed #4DD9D5;" />
+                    <small style="color: #888; font-size: 11px; margin-top: 4px; display: block;" data-i18n="adminDash.fieldImageHint">Jika kosong, gambar lama (saat edit) tidak akan berubah.</small>
+
+                    <div class="cropper-box" id="cropperBox">
+                        <div class="cropper-header">
+                            <div>
+                                <div class="cropper-title" data-i18n="adminDash.cropTitle">Atur Crop Gambar (1:1)</div>
+                                <div class="cropper-sub" data-i18n="adminDash.cropSub">Geser gambar untuk memposisikan, gunakan slider atau scroll untuk zoom</div>
+                            </div>
+                            <button type="button" class="btn-crop-reset" onclick="resetCrop()" data-i18n="common.reset">Reset</button>
+                        </div>
+                        <div class="cropper-stage-wrap">
+                            <div class="cropper-stage" id="cropperStage">
+                                <canvas id="cropperCanvas" width="440" height="440"></canvas>
+                                <div class="cropper-grid"></div>
+                            </div>
+                        </div>
+                        <div class="cropper-controls">
+                            <label for="cropZoom" data-i18n="adminDash.zoom">Zoom</label>
+                            <input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1" oninput="setCropZoom(this.value)" />
+                            <span class="cropper-zoom-val" id="cropZoomVal">100%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-column">
+                <div class="preview-section-label" data-i18n="adminDash.previewLabel">Preview Kartu Produk</div>
+                <div class="preview-card">
+                    <div class="preview-card-image" id="previewCardImage">
+                        <div class="preview-card-placeholder">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg>
+                            <span data-i18n="adminDash.noImage">Belum ada gambar</span>
+                        </div>
+                    </div>
+                    <div class="preview-card-body">
+                        <div class="preview-card-name" id="previewName">Nama Produk</div>
+                        <div class="preview-card-seller" id="previewSeller">by Admin</div>
+                        <div class="preview-card-price" id="previewPrice">Rp 0</div>
+                        <div class="preview-card-btn" data-i18n="common.viewDetail">Lihat Detail</div>
+                    </div>
+                </div>
+                <div class="preview-hint" data-i18n="adminDash.previewHint">Tampilan kartu saat dipublikasikan di beranda</div>
+            </div>
         </div>
 
         <div class="modal-error" id="modalError"></div>
 
         <div class="modal-actions">
-            <button class="btn-modal-cancel" onclick="closeModal()">Batal</button>
-            <button class="btn-modal-save" onclick="saveItem()">Simpan</button>
+            <button class="btn-modal-cancel" onclick="closeModal()" data-i18n="common.cancel">Batal</button>
+            <button class="btn-modal-save" id="btnModalSave" onclick="saveItem()" data-i18n="common.save">Simpan</button>
         </div>
     </div>
 </div>
 
 <div class="modal-overlay" id="deleteModal">
     <div class="confirm-modal">
-        <div class="icon">🗑️</div>
-        <h3>Hapus Produk?</h3>
-        <p id="deleteItemName">Apakah kamu yakin ingin menghapus produk ini? Tindakan ini tidak bisa dibatalkan.</p>
-        <button class="btn-confirm-delete" onclick="confirmDelete()">Ya, Hapus</button>
-        <button class="btn-modal-cancel" style="padding:12px 32px; border-radius:50px;" onclick="closeDeleteModal()">Batal</button>
+        <h3 data-i18n="adminDash.deleteTitle">Hapus Produk?</h3>
+        <p id="deleteItemName" data-i18n="adminDash.deleteConfirmDefault">Apakah kamu yakin ingin menghapus produk ini? Tindakan ini tidak bisa dibatalkan.</p>
+        <button class="btn-confirm-delete" onclick="confirmDelete()" data-i18n="adminDash.yesDelete">Ya, Hapus</button>
+        <button class="btn-modal-cancel" style="padding:12px 32px; border-radius:50px;" onclick="closeDeleteModal()" data-i18n="common.cancel">Batal</button>
     </div>
 </div>
 
@@ -583,71 +851,259 @@
         };
     }
 
+    const THUMB_PLACEHOLDER_SVG = `<div class="thumb-placeholder"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg></div>`;
+    const EDIT_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>`;
+    const DELETE_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+
+    let itemsLoadState = 'loading'; // 'loading' | 'loaded' | 'error'
+    let deletingItemName = '';
+
+    function renderItemsList() {
+        const countEl = document.getElementById('itemCount');
+        const list = document.getElementById('itemsList');
+
+        if (itemsLoadState === 'error') {
+            list.innerHTML = `<div class="empty-state" style="color:#e74c3c;">${t('adminDash.loadError')}</div>`;
+            return;
+        }
+        if (itemsLoadState !== 'loaded') return;
+
+        countEl.textContent = t('adminDash.totalProducts', { count: allItems.length });
+
+        if (allItems.length === 0) {
+            list.innerHTML = `<div class="empty-state">${t('adminDash.emptyProducts')}</div>`;
+            return;
+        }
+
+        // ADDED: Sold out logic
+        list.innerHTML = allItems.map(item => {
+            const isSoldOut = item.stok < 1;
+            const rowStyle = isSoldOut ? 'opacity: 0.65; background-color: #fcfcfc;' : '';
+            const badge = isSoldOut ? `<span style="background: #e74c3c; color: white; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-left: 8px; vertical-align: middle;">${t('adminDash.soldOut')}</span>` : '';
+
+            return `
+            <div class="item-row" id="item-row-${item.id_item}" style="${rowStyle}">
+                <div class="item-thumb" style="${isSoldOut ? 'filter: grayscale(100%);' : ''}">
+                    ${item.gambar_item
+                        ? `<img src="${item.gambar_item}" alt="${item.nama_item}"
+                                onerror="this.parentElement.innerHTML=THUMB_PLACEHOLDER_SVG">`
+                        : THUMB_PLACEHOLDER_SVG
+                    }
+                </div>
+
+                <div class="item-info">
+                    <div class="item-info-name">${item.nama_item} ${badge}</div>
+                    <div class="item-info-meta">${t('common.by')} ${item.adminUsername || 'Admin'}</div>
+                    <div class="item-info-desc">${item.deskripsi || '-'}</div>
+                </div>
+
+                <div class="item-right">
+                    <div class="item-price">${formatRupiah(item.harga)}</div>
+                    <div class="item-actions">
+                        <button class="btn-edit" onclick="openEditModal(${item.id_item})" title="${t('common.edit')}" aria-label="${t('common.edit')}">${EDIT_ICON_SVG}</button>
+                        <button class="btn-delete" onclick="openDeleteModal(${item.id_item}, '${item.nama_item.replace(/'/g, "\\'")}')" title="${t('common.delete')}" aria-label="${t('common.delete')}">${DELETE_ICON_SVG}</button>
+                    </div>
+                </div>
+            </div>
+            `;
+        }).join('');
+    }
+
     // ── Load Items ──
     async function loadItems() {
         try {
             const res = await fetch('/api/items', { headers: authHeaders() });
             allItems = await res.json();
-
-            const countEl = document.getElementById('itemCount');
-            countEl.textContent = `${allItems.length} total produk dalam database`;
-
-            const list = document.getElementById('itemsList');
-
-            if (allItems.length === 0) {
-                list.innerHTML = `<div class="empty-state">Belum ada produk. Tambahkan produk pertama!</div>`;
-                return;
-            }
-
-            // ADDED: Sold out logic
-            list.innerHTML = allItems.map(item => {
-                const isSoldOut = item.stok < 1;
-                const rowStyle = isSoldOut ? 'opacity: 0.65; background-color: #fcfcfc;' : '';
-                const badge = isSoldOut ? `<span style="background: #e74c3c; color: white; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-left: 8px; vertical-align: middle;">SOLD OUT</span>` : '';
-
-                return `
-                <div class="item-row" id="item-row-${item.id_item}" style="${rowStyle}">
-                    <div class="item-thumb" style="${isSoldOut ? 'filter: grayscale(100%);' : ''}">
-                        ${item.gambar_item
-                            ? `<img src="${item.gambar_item}" alt="${item.nama_item}"
-                                    onerror="this.parentElement.innerHTML='<div class=\\'thumb-placeholder\\'>📦</div>'">`
-                            : `<div class="thumb-placeholder">📦</div>`
-                        }
-                    </div>
-
-                    <div class="item-info">
-                        <div class="item-info-name">${item.nama_item} ${badge}</div>
-                        <div class="item-info-meta">by ${item.adminUsername || 'Admin'}</div>
-                        <div class="item-info-desc">${item.deskripsi || '-'}</div>
-                    </div>
-
-                    <div class="item-right">
-                        <div class="item-price">${formatRupiah(item.harga)}</div>
-                        <div class="item-actions">
-                            <button class="btn-edit" onclick="openEditModal(${item.id_item})" title="Edit">✏️</button>
-                            <button class="btn-delete" onclick="openDeleteModal(${item.id_item}, '${item.nama_item.replace(/'/g, "\\'")}')" title="Hapus">🗑️</button>
-                        </div>
-                    </div>
-                </div>
-                `;
-            }).join('');
-
+            itemsLoadState = 'loaded';
+            renderItemsList();
         } catch (err) {
-            document.getElementById('itemsList').innerHTML =
-                `<div class="empty-state" style="color:#e74c3c;">Gagal memuat produk.</div>`;
+            itemsLoadState = 'error';
+            renderItemsList();
         }
     }
+
+    // ══ LIVE CARD PREVIEW & 1:1 INTERACTIVE IMAGE CROPPER ══
+    function getPreviewPlaceholderHtml() {
+        return `<div class="preview-card-placeholder"><svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg><span>${t('adminDash.noImage')}</span></div>`;
+    }
+    const CROP_STAGE_SIZE = 220;
+    const cropState = {
+        image: null,
+        existingImageUrl: null,
+        zoom: 1,
+        offsetX: 0,
+        offsetY: 0,
+        dragging: false,
+        startX: 0,
+        startY: 0,
+        startOffsetX: 0,
+        startOffsetY: 0
+    };
+
+    function getCropRect() {
+        const img = cropState.image;
+        const W = img.naturalWidth;
+        const H = img.naturalHeight;
+        const baseScale = Math.max(CROP_STAGE_SIZE / W, CROP_STAGE_SIZE / H);
+        const scale = baseScale * cropState.zoom;
+        const dispW = W * scale;
+        const dispH = H * scale;
+        const maxX = Math.max(0, (dispW - CROP_STAGE_SIZE) / 2);
+        const maxY = Math.max(0, (dispH - CROP_STAGE_SIZE) / 2);
+        cropState.offsetX = Math.max(-maxX, Math.min(maxX, cropState.offsetX));
+        cropState.offsetY = Math.max(-maxY, Math.min(maxY, cropState.offsetY));
+        const leftInDisp = (dispW - CROP_STAGE_SIZE) / 2 - cropState.offsetX;
+        const topInDisp = (dispH - CROP_STAGE_SIZE) / 2 - cropState.offsetY;
+        return {
+            sx: leftInDisp / scale,
+            sy: topInDisp / scale,
+            sw: CROP_STAGE_SIZE / scale,
+            sh: CROP_STAGE_SIZE / scale
+        };
+    }
+
+    function drawCroppedToCanvas(canvas) {
+        if (!cropState.image || !canvas) return;
+        const ctx = canvas.getContext('2d');
+        const { sx, sy, sw, sh } = getCropRect();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(cropState.image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    }
+
+    function renderCropAndPreview() {
+        const previewImgContainer = document.getElementById('previewCardImage');
+        if (cropState.image) {
+            drawCroppedToCanvas(document.getElementById('cropperCanvas'));
+            let prevCanvas = document.getElementById('previewCardCanvas');
+            if (!prevCanvas) {
+                previewImgContainer.innerHTML = '<canvas id="previewCardCanvas" width="480" height="480"></canvas>';
+                prevCanvas = document.getElementById('previewCardCanvas');
+            }
+            drawCroppedToCanvas(prevCanvas);
+        } else if (cropState.existingImageUrl) {
+            previewImgContainer.innerHTML = `<img src="${cropState.existingImageUrl}" alt="Preview" onerror="this.parentElement.innerHTML=getPreviewPlaceholderHtml()">`;
+        } else {
+            previewImgContainer.innerHTML = getPreviewPlaceholderHtml();
+        }
+    }
+
+    function updateCardPreview() {
+        const nama = document.getElementById('field-nama').value.trim();
+        const hargaVal = document.getElementById('field-harga').value.trim();
+        document.getElementById('previewName').textContent = nama || t('adminDash.fieldName');
+        document.getElementById('previewSeller').textContent = t('common.by') + ' ' + (currentAdminUsername || 'Admin');
+        document.getElementById('previewPrice').textContent = hargaVal ? formatRupiah(hargaVal) : 'Rp 0';
+    }
+
+    function clearCropState(existingUrl = null) {
+        cropState.image = null;
+        cropState.existingImageUrl = existingUrl;
+        cropState.zoom = 1;
+        cropState.offsetX = 0;
+        cropState.offsetY = 0;
+        cropState.dragging = false;
+        document.getElementById('cropperBox').classList.remove('show');
+        document.getElementById('cropZoom').value = '1';
+        document.getElementById('cropZoomVal').textContent = '100%';
+        renderCropAndPreview();
+    }
+
+    function resetCrop() {
+        cropState.zoom = 1;
+        cropState.offsetX = 0;
+        cropState.offsetY = 0;
+        document.getElementById('cropZoom').value = '1';
+        document.getElementById('cropZoomVal').textContent = '100%';
+        renderCropAndPreview();
+    }
+
+    function setCropZoom(val) {
+        cropState.zoom = parseFloat(val) || 1;
+        document.getElementById('cropZoomVal').textContent = Math.round(cropState.zoom * 100) + '%';
+        renderCropAndPreview();
+    }
+
+    function handleImageUpload(event) {
+        const file = event.target.files[0];
+        if (!file) {
+            clearCropState(cropState.existingImageUrl);
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                cropState.image = img;
+                cropState.zoom = 1;
+                cropState.offsetX = 0;
+                cropState.offsetY = 0;
+                document.getElementById('cropZoom').value = '1';
+                document.getElementById('cropZoomVal').textContent = '100%';
+                document.getElementById('cropperBox').classList.add('show');
+                renderCropAndPreview();
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function exportCroppedBlob() {
+        return new Promise((resolve) => {
+            if (!cropState.image) { resolve(null); return; }
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = 800;
+            outCanvas.height = 800;
+            drawCroppedToCanvas(outCanvas);
+            outCanvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.92);
+        });
+    }
+
+    (function bindCropperInteractions() {
+        const stage = document.getElementById('cropperStage');
+        stage.addEventListener('pointerdown', (e) => {
+            if (!cropState.image) return;
+            cropState.dragging = true;
+            cropState.startX = e.clientX;
+            cropState.startY = e.clientY;
+            cropState.startOffsetX = cropState.offsetX;
+            cropState.startOffsetY = cropState.offsetY;
+            stage.classList.add('dragging');
+            stage.setPointerCapture(e.pointerId);
+        });
+        stage.addEventListener('pointermove', (e) => {
+            if (!cropState.dragging) return;
+            cropState.offsetX = cropState.startOffsetX + (e.clientX - cropState.startX);
+            cropState.offsetY = cropState.startOffsetY + (e.clientY - cropState.startY);
+            renderCropAndPreview();
+        });
+        const stopDrag = () => {
+            cropState.dragging = false;
+            stage.classList.remove('dragging');
+        };
+        stage.addEventListener('pointerup', stopDrag);
+        stage.addEventListener('pointercancel', stopDrag);
+        stage.addEventListener('wheel', (e) => {
+            if (!cropState.image) return;
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 0.1 : -0.1;
+            const nextZoom = Math.max(1, Math.min(3, cropState.zoom + delta));
+            document.getElementById('cropZoom').value = nextZoom.toFixed(2);
+            setCropZoom(nextZoom);
+        }, { passive: false });
+    })();
 
     // ══ MODAL: ADD ══
     function openAddModal() {
         editingItemId = null;
-        document.getElementById('modalTitle').textContent = 'Tambah Produk Baru';
+        document.getElementById('modalTitle').textContent = t('adminDash.modalAddTitle');
         document.getElementById('field-nama').value = '';
         document.getElementById('field-harga').value = '';
         document.getElementById('field-stok').value = '1';
         document.getElementById('field-deskripsi').value = '';
         document.getElementById('itemImageFile').value = '';
         document.getElementById('modalError').textContent = '';
+        clearCropState(null);
+        updateCardPreview();
         document.getElementById('itemModal').classList.add('show');
     }
 
@@ -657,22 +1113,25 @@
         if (!item) return;
 
         editingItemId = itemId;
-        document.getElementById('modalTitle').textContent = 'Edit Produk';
+        document.getElementById('modalTitle').textContent = t('adminDash.modalEditTitle');
         document.getElementById('field-nama').value = item.nama_item || '';
         document.getElementById('field-harga').value = item.harga || '';
         document.getElementById('field-stok').value = item.stok || '1';
         document.getElementById('field-deskripsi').value = item.deskripsi || '';
         document.getElementById('itemImageFile').value = '';
         document.getElementById('modalError').textContent = '';
+        clearCropState(item.gambar_item || null);
+        updateCardPreview();
         document.getElementById('itemModal').classList.add('show');
     }
 
     function closeModal() {
         document.getElementById('itemModal').classList.remove('show');
         editingItemId = null;
+        clearCropState(null);
     }
 
-    // ══ SAVE (Add or Edit with File Upload) ══
+    // ══ SAVE (Add or Edit with Cropped File Upload) ══
     async function saveItem() {
         const currentToken = localStorage.getItem('token');
 
@@ -682,12 +1141,14 @@
         const deskripsi = document.getElementById('field-deskripsi').value.trim();
         const fileInput = document.getElementById('itemImageFile');
         const errorEl = document.getElementById('modalError');
+        const saveBtn = document.getElementById('btnModalSave');
 
         if (!nama || !harga || !stok) { 
-            errorEl.textContent = 'Nama, harga, dan stok wajib diisi!';
+            errorEl.textContent = t('adminDash.requiredFields');
             return;
         }
 
+        const wasEditing = Boolean(editingItemId);
         const formData = new FormData();
         formData.append('nama_item', nama);
         formData.append('harga', harga);
@@ -695,9 +1156,17 @@
         formData.append('deskripsi', deskripsi);
         formData.append('adminUsername', currentAdminUsername);
         
-        if (fileInput.files.length > 0) {
+        if (cropState.image) {
+            const croppedBlob = await exportCroppedBlob();
+            if (croppedBlob) {
+                formData.append('file', croppedBlob, 'product-cropped.jpg');
+            }
+        } else if (fileInput.files.length > 0) {
             formData.append('file', fileInput.files[0]);
         }
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = t('common.saving');
 
         try {
             let res;
@@ -717,28 +1186,33 @@
 
             if (res.ok) {
                 closeModal();
-                showToast(editingItemId ? '✅ Produk berhasil diupdate!' : '✅ Produk berhasil ditambahkan!');
+                showToast(wasEditing ? t('adminDash.updatedToast') : t('adminDash.addedToast'));
                 loadItems();
             } else {
-                errorEl.textContent = 'Gagal menyimpan produk.';
+                errorEl.textContent = t('adminDash.saveError');
             }
         } catch (err) {
-            errorEl.textContent = 'Koneksi gagal.';
+            errorEl.textContent = t('common.connectionError');
             console.error(err);
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = t('common.save');
         }
     }
 
     // ══ DELETE ══
     function openDeleteModal(itemId, itemName) {
         deletingItemId = itemId;
+        deletingItemName = itemName;
         document.getElementById('deleteItemName').textContent =
-            `Apakah kamu yakin ingin menghapus "${itemName}"? Tindakan ini tidak bisa dibatalkan.`;
+            t('adminDash.deleteConfirmNamed', { name: itemName });
         document.getElementById('deleteModal').classList.add('show');
     }
 
     function closeDeleteModal() {
         document.getElementById('deleteModal').classList.remove('show');
         deletingItemId = null;
+        deletingItemName = '';
     }
 
     async function confirmDelete() {
@@ -751,17 +1225,31 @@
 
             if (res.ok) {
                 closeDeleteModal();
-                showToast('🗑️ Produk berhasil dihapus!');
+                showToast(t('adminDash.deletedToast'));
                 loadItems();
             } else {
-                showToast('❌ Gagal menghapus produk.');
+                showToast(t('adminDash.deleteError'));
                 closeDeleteModal();
             }
         } catch (err) {
-            showToast('❌ Koneksi gagal.');
+            showToast(t('common.connectionError'));
             closeDeleteModal();
         }
     }
+
+    window.addEventListener('languageChanged', () => {
+        renderItemsList();
+        document.getElementById('modalTitle').textContent =
+            editingItemId ? t('adminDash.modalEditTitle') : t('adminDash.modalAddTitle');
+        updateCardPreview();
+        if (!cropState.image && !cropState.existingImageUrl) {
+            renderCropAndPreview();
+        }
+        if (deletingItemId && deletingItemName) {
+            document.getElementById('deleteItemName').textContent =
+                t('adminDash.deleteConfirmNamed', { name: deletingItemName });
+        }
+    });
 
     document.getElementById('itemModal').addEventListener('click', function(e) {
         if (e.target === this) closeModal();

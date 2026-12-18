@@ -3,13 +3,16 @@ package com.barangkita.barang_kita.controller;
 import com.barangkita.barang_kita.entity.Item; // <-- NEW
 import com.barangkita.barang_kita.entity.Order;
 import com.barangkita.barang_kita.entity.OrderItem;
+import com.barangkita.barang_kita.service.CloudinaryService;
 import com.barangkita.barang_kita.service.ItemService; // <-- NEW
 import com.barangkita.barang_kita.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -20,6 +23,9 @@ public class OrderController {
 
     @Autowired
     private ItemService itemService; // <-- NEW: Allows us to edit item stock
+
+    @Autowired
+    private CloudinaryService cloudinaryService;
 
     // User - get their own orders
     @GetMapping("/user/{id_user}")
@@ -108,5 +114,45 @@ public class OrderController {
         order.setStatus("PENDING");
         orderService.updateOrder(order);
         return ResponseEntity.ok("Order #" + id + " set to pending!");
+    }
+
+    // Admin - update shipping info (kurir & nomor_resi)
+    @PutMapping("/{id}/shipping")
+    public ResponseEntity<?> updateShipping(@PathVariable int id, @RequestBody Map<String, String> body) {
+        Order order = orderService.getOrderById(id);
+        if (order == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Order not found!");
+        }
+        String kurir = body.get("kurir");
+        String nomorResi = body.get("nomor_resi");
+        order.setKurir(kurir != null && !kurir.trim().isEmpty() ? kurir.trim() : null);
+        order.setNomor_resi(nomorResi != null && !nomorResi.trim().isEmpty() ? nomorResi.trim() : null);
+        Order updated = orderService.updateOrder(order);
+        return ResponseEntity.ok(updated);
+    }
+
+    // User - upload payment proof (bukti transfer)
+    @PostMapping("/{id}/payment-proof")
+    public ResponseEntity<?> uploadPaymentProof(@PathVariable int id, @RequestParam("file") MultipartFile file) {
+        Order order = orderService.getOrderById(id);
+        if (order == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Pesanan tidak ditemukan."));
+        }
+        if (file == null || file.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "File bukti transfer wajib diunggah."));
+        }
+        String contentType = file.getContentType();
+        if (contentType == null || !contentType.startsWith("image/")) {
+            return ResponseEntity.badRequest().body(Map.of("error", "File harus berupa gambar (JPG, PNG, atau WEBP)."));
+        }
+        try {
+            String imageUrl = cloudinaryService.uploadImage(file);
+            order.setBukti_transfer(imageUrl);
+            Order updated = orderService.updateOrder(order);
+            return ResponseEntity.ok(updated);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError()
+                    .body(Map.of("error", "Gagal mengunggah bukti transfer: " + e.getMessage()));
+        }
     }
 }

@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <script src="/js/i18n.js"></script>
     <script src="/js/auth-interceptor.js"></script>
+    <script src="/js/page-transition.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Riwayat Pesanan - BarangKita</title>
+    <title>barangkita</title>
+    <link rel="icon" type="image/png" href="/assets/favicon-barangkita.png">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -29,13 +32,14 @@
         .nav-search input { width: 100%; padding: 10px 44px 10px 20px; border: 1.5px solid #e0dbd0; border-radius: 50px; font-size: 14px; font-family: 'Poppins', sans-serif; background: #fff; color: #333; outline: none; transition: border-color 0.2s; }
         .nav-search input:focus { border-color: #1A5FCC; }
         .nav-search input::placeholder { color: #aaa; }
-        .nav-search .search-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #888; font-size: 16px; cursor: pointer; }
+        .nav-search .search-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #888; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: color 0.2s; }
+        .nav-search .search-icon:hover { color: #1A5FCC; }
         .nav-icons { display: flex; align-items: center; gap: 20px; }
         .nav-icon-btn { background: none; border: none; cursor: pointer; position: relative; color: #444; font-size: 22px; display: flex; align-items: center; transition: color 0.2s; }
         .nav-icon-btn:hover { color: #1A5FCC; }
         .cart-badge { position: absolute; top: -6px; right: -8px; background: #F5A623; color: white; font-size: 10px; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-        .btn-admin-panel { display: none; align-items: center; gap: 6px; padding: 8px 18px; background: #1A5FCC; color: white; border: none; border-radius: 50px; font-size: 13px; font-weight: 700; font-family: 'Poppins', sans-serif; cursor: pointer; transition: background 0.2s; }
-        .btn-admin-panel:hover { background: #154fa8; }
+        .btn-admin-panel { display: none; align-items: center; justify-content: center; padding: 0; background: none; color: #444; border: none; cursor: pointer; transition: color 0.2s; }
+        .btn-admin-panel:hover { color: #1A5FCC; }
         @media (max-width: 768px) { .navbar { padding: 0 20px; } .nav-search { margin: 0 16px; } }
 
         /* --- List View Cards --- */
@@ -69,8 +73,15 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 28px;
+            color: #999;
+            overflow: hidden;
             flex-shrink: 0;
+        }
+
+        .item-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .item-info { display: flex; flex-direction: column; gap: 4px; }
@@ -96,6 +107,33 @@
         /* --- Detail View Elements --- */
         #detailView { display: none; }
 
+        .btn-back-detail {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            margin: 16px 0;
+            background: #ffffff;
+            color: #333;
+            border: none;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: color 0.2s, box-shadow 0.2s, transform 0.1s;
+        }
+
+        .btn-back-detail:hover {
+            color: #1A5FCC;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .btn-back-detail:active {
+            transform: scale(0.98);
+        }
+
         .detail-section {
             background: #ffffff;
             border-radius: 16px;
@@ -118,9 +156,8 @@
         .detail-total { font-size: 15px; font-weight: 700; color: #1A5FCC; }
 
         /* Shipping & Address section */
-        .shipping-row { display: flex; gap: 16px; margin-bottom: 16px; }
+        .shipping-row { display: flex; margin-bottom: 16px; }
         .shipping-row:last-child { margin-bottom: 0; }
-        .shipping-icon { width: 32px; height: 32px; background: #F4F4F6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #1A5FCC; flex-shrink: 0; }
         .shipping-text-col { display: flex; flex-direction: column; }
         .shipping-label { font-size: 11px; color: #aaa; font-weight: 500; }
         .shipping-val { font-size: 13px; font-weight: 500; color: #333; margin-top: 2px; }
@@ -128,6 +165,33 @@
         /* Price breakdown */
         .price-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 13px; color: #555; }
         .price-row.total { border-top: 1px dashed #eee; padding-top: 12px; margin-top: 4px; font-size: 15px; font-weight: 700; color: #1a1a1a; margin-bottom: 0; }
+
+        /* Payment proof section inside Order Detail */
+        .proof-detail-box { display: flex; flex-direction: column; gap: 14px; }
+        .proof-thumb-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .proof-thumb-card { width: 110px; height: 110px; border-radius: 12px; overflow: hidden; border: 1.5px solid #e0dbd0; background: #f6f4ee; cursor: pointer; flex-shrink: 0; }
+        .proof-thumb-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .proof-info-col { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 8px; }
+        .proof-note { font-size: 13px; color: #555; }
+        .proof-note.uploaded { color: #27ae60; font-weight: 600; }
+        .proof-btn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .btn-proof-action { padding: 9px 18px; border-radius: 50px; border: none; font-size: 13px; font-weight: 600; font-family: 'Poppins', sans-serif; cursor: pointer; transition: background 0.2s, border-color 0.2s; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-proof-primary { background: #4DD9D5; color: #ffffff; }
+        .btn-proof-primary:hover { background: #38c5c1; }
+        .btn-proof-primary:disabled { background: #ccc; cursor: not-allowed; }
+        .btn-proof-secondary { background: #EEF4FF; color: #1A5FCC; }
+        .btn-proof-secondary:hover { background: #dce8ff; }
+
+        /* Lightbox modal for full receipt view */
+        .proof-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .proof-modal-overlay.show { display: flex; }
+        .proof-modal-box { background: #fff; border-radius: 18px; padding: 20px; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        .proof-modal-box img { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 12px; background: #f6f4ee; margin-bottom: 14px; }
+        .btn-close-proof { padding: 10px 28px; background: #f0f0f0; color: #333; border: none; border-radius: 50px; font-size: 13px; font-weight: 700; font-family: 'Poppins', sans-serif; cursor: pointer; }
+        .btn-close-proof:hover { background: #e0e0e0; }
+
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1a1a1a; color: white; padding: 12px 28px; border-radius: 50px; font-size: 14px; font-weight: 600; z-index: 999; opacity: 0; transition: all 0.3s ease; pointer-events: none; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
         .empty-state { text-align: center; padding: 60px; color: #aaa; font-size: 15px; font-weight: 600; background: white; border-radius: 16px; }
         
@@ -139,25 +203,29 @@
 <body>
 
 <nav class="navbar">
-    <a href="/home" class="nav-logo" id="navLogo">
+    <a href="/home" class="nav-logo" id="navLogo" onclick="return bkTransitionLink(event, '/home')">
         <img src="/assets/logo-barangkita-final.png" alt="BarangKita"
-             onerror="this.parentElement.innerHTML='<div class=\'nav-logo-fallback\'><span class=\'logo-icon\'>🚶</span><span class=\'logo-name\'>barangkita</span></div>'">
+             onerror="this.parentElement.innerHTML='<div class=\'nav-logo-fallback\'><span class=\'logo-name\'>barangkita</span></div>'">
     </a>
 
     <div class="nav-search">
-        <input type="text" id="searchInput" placeholder="Cari produk..."
-               onkeydown="if(event.key==='Enter') window.location.href='/home?search='+this.value"/>
-        <span class="search-icon"
-              onclick="window.location.href='/home?search='+document.getElementById('searchInput').value">🔍</span>
+        <input type="text" id="searchInput" placeholder="Cari produk..." data-i18n-placeholder="nav.searchPlaceholder"
+               onkeydown="if(event.key==='Enter') bkSlideTo('/home?search='+encodeURIComponent(this.value.trim()))"/>
+        <span class="search-icon" title="Cari" data-i18n-title="nav.searchTitle"
+              onclick="bkSlideTo('/home?search='+encodeURIComponent(document.getElementById('searchInput').value.trim()))">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </span>
     </div>
 
     <div class="nav-icons">
-        <button class="nav-icon-btn" onclick="window.location.href='/profile'" title="Profile">👤</button>
-        <button class="btn-admin-panel" id="adminPanelBtn" onclick="window.location.href='/admin-dashboard'">
-            ⚙ Admin Panel
+        <button class="nav-icon-btn" onclick="bkTransitionTo('/profile')" title="Profile" aria-label="Profile" data-i18n-title="nav.profile" data-i18n-aria-label="nav.profile">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
         </button>
-        <button class="nav-icon-btn" onclick="window.location.href='/cart'" title="Keranjang">
-            🛒
+        <button class="btn-admin-panel" id="adminPanelBtn" onclick="bkSlideTo('/admin-dashboard')" title="Admin Panel" aria-label="Admin Panel" data-i18n-title="nav.adminPanel" data-i18n-aria-label="nav.adminPanel">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9.807V6a1 1 0 0 0-1-1c-2 0-4.49-1.19-6.24-2.72a1.17 1.17 0 0 0-1.52 0C9.5 3.8 7 5 5 5a1 1 0 0 0-1 1v7c0 3.88 2.107 6.254 5 7.796"/><path d="M19 17v-2a2 2 0 0 0-4 0v2"/><rect x="13" y="17" width="8" height="5" rx="1"/></svg>
+        </button>
+        <button class="nav-icon-btn" onclick="bkTransitionTo('/cart')" title="Keranjang" aria-label="Keranjang" data-i18n-title="nav.cart" data-i18n-aria-label="nav.cart">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg>
             <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
         </button>
     </div>
@@ -168,7 +236,7 @@
         <div class="order-list" id="ordersContainer">
             <div class="empty-state">
                 <div class="spinner"></div>
-                <div style="margin-top:12px;">Memuat riwayat pesanan...</div>
+                <div style="margin-top:12px;" data-i18n="orders.loading">Memuat riwayat pesanan...</div>
             </div>
         </div>
     </div>
@@ -177,13 +245,32 @@
         </div>
 </div>
 
+<div class="proof-modal-overlay" id="proofLightbox" onclick="if(event.target===this) closeProofLightbox()">
+    <div class="proof-modal-box">
+        <img id="proofLightboxImg" src="" alt="Bukti Transfer" />
+        <div>
+            <button type="button" class="btn-close-proof" onclick="closeProofLightbox()" data-i18n="common.close">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
     // --- 1. Authentication & Setup ---
     const token = localStorage.getItem('token');
+    const role = localStorage.getItem('role');
     if (!token) window.location.href = '/login';
+    if (role === 'Admin') window.location.href = '/admin-orders';
 
     let ordersData = [];
     let userProfile = {};
+    let itemImagesById = {};
+    let itemImagesByName = {};
+    let activeDetailOrderId = null;
+    let ordersLoadStatus = 'loading'; // 'loading' | 'loaded' | 'error'
+
+    const ORDER_PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg>`;
 
     // Decode JWT to get id_akun
     function parseJwt(token) {
@@ -201,8 +288,64 @@
     const userId = payload ? payload.id_akun : null;
 
     if (!userId) {
-        alert("Sesi tidak valid, silakan login ulang.");
+        alert(t('common.sessionInvalid'));
         window.location.href = '/login';
+    }
+
+    function showToast(msg, duration = 2500) {
+        const t = document.getElementById('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), duration);
+    }
+
+    function openProofLightbox(url) {
+        if (!url) return;
+        document.getElementById('proofLightboxImg').src = url;
+        document.getElementById('proofLightbox').classList.add('show');
+    }
+
+    function closeProofLightbox() {
+        document.getElementById('proofLightbox').classList.remove('show');
+    }
+
+    async function uploadOrderProof(orderId, inputEl) {
+        const file = inputEl && inputEl.files && inputEl.files[0];
+        if (!file) return;
+        const btn = document.getElementById('btnUploadDetailProof');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = t('payment.uploading');
+        }
+        const formData = new FormData();
+        formData.append('file', file);
+        try {
+            const res = await fetch(`/api/orders/${orderId}/payment-proof`, {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token },
+                body: formData
+            });
+            const data = await res.json();
+            if (res.ok) {
+                const targetOrder = ordersData.find(o => o.id_order === orderId);
+                if (targetOrder) targetOrder.bukti_transfer = data.bukti_transfer;
+                showToast(t('orders.proofUploadSuccess'));
+                openDetail(orderId);
+            } else {
+                showToast(data.error || t('orders.proofUploadError'));
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = t('orders.uploadProofBtn');
+                }
+            }
+        } catch (e) {
+            showToast(t('orders.proofUploadConnError'));
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = t('orders.uploadProofBtn');
+            }
+        }
     }
 
     // --- 2. Helper Functions ---
@@ -211,33 +354,40 @@
     }
 
     function formatIndoDate(dateStr) {
-        if (!dateStr) return '-';
-        const date = new Date(dateStr);
-        const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-        return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+        return I18n.formatDate(dateStr);
     }
 
-    // Maps Admin English Status to UI Indonesian Badge
+    // Maps Order Status to localized Badge
     function getStatusData(status) {
         if (!status) status = 'PENDING';
-        if (status === 'CONFIRMED') return { text: 'Selesai', cssClass: 'status-selesai' };
-        if (status === 'CANCELLED') return { text: 'Dibatalkan', cssClass: 'status-dibatalkan' };
-        return { text: 'Menunggu', cssClass: 'status-menunggu' }; // PENDING
+        if (status === 'CONFIRMED') return { text: t('orders.statusConfirmed'), cssClass: 'status-selesai' };
+        if (status === 'CANCELLED') return { text: t('orders.statusCancelled'), cssClass: 'status-dibatalkan' };
+        return { text: t('orders.statusPending'), cssClass: 'status-menunggu' }; // PENDING
     }
 
-    // Attempt to guess icon based on name (simulating the UI images)
-    function guessIcon(itemName) {
-        const name = (itemName || '').toLowerCase();
-        if (name.includes('headphone') || name.includes('audio')) return '🎧';
-        if (name.includes('tas') || name.includes('bag')) return '🎒';
-        if (name.includes('kamera') || name.includes('camera')) return '📷';
-        if (name.includes('mouse')) return '🖱️';
-        if (name.includes('laptop') || name.includes('pc')) return '💻';
-        return '📱'; // Default smartphone fallback
+    function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function getOngkosKirim() {
-        return 25000; // Mocked flat shipping fee
+    function resolveImageSrc(raw) {
+        if (!raw) return null;
+        if (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('/')) return raw;
+        return `/images/${raw}`;
+    }
+
+    function renderProductImage(item) {
+        const nameKey = (item && item.nama_item ? item.nama_item : '').toLowerCase();
+        const rawImg = item ? (itemImagesById[item.id_item] || itemImagesByName[nameKey]) : null;
+        const src = resolveImageSrc(rawImg);
+        const alt = (item && item.nama_item ? item.nama_item : t('common.product')).replace(/"/g, '&quot;');
+        if (src) {
+            return `<img src="${src}" alt="${alt}" onerror="this.parentElement.innerHTML=ORDER_PLACEHOLDER_SVG">`;
+        }
+        return ORDER_PLACEHOLDER_SVG;
+    }
+
+    function getOngkosKirim(order) {
+        return Number(order && order.ongkos_kirim ? order.ongkos_kirim : 0);
     }
 
     // --- 3. View Management ---
@@ -248,14 +398,15 @@
 
         if (detailView.style.display === 'block') {
             // We are in detail view, go back to list
+            activeDetailOrderId = null;
             detailView.style.display = 'none';
             document.getElementById('listView').style.display = 'block';
             
-            if (navTitle) navTitle.textContent = 'Riwayat Pesanan';
-            if (btnBack) btnBack.onclick = () => window.location.href = '/profile';
+            if (navTitle) navTitle.textContent = t('profile.orderHistory');
+            if (btnBack) btnBack.onclick = () => bkSlideTo('/profile');
         } else {
             // We are in list view, go back to profile
-            window.location.href = '/profile';
+            bkSlideTo('/profile');
         }
     }
 
@@ -263,28 +414,38 @@
     async function initPage() {
         // Safely overwrite back button if it exists
         const btnBack = document.getElementById('btnBack');
-        if (btnBack) btnBack.onclick = () => window.location.href = '/profile';
+        if (btnBack) btnBack.onclick = () => bkSlideTo('/profile');
 
         try {
-            // Fetch User Details for Shipping Address
-            const userRes = await fetch(`/api/users/${userId}`, {
-                headers: { 'Authorization': 'Bearer ' + token }
-            });
+            // Fetch User Details, Items (for product images), and Orders
+            const [userRes, itemsRes, ordersRes] = await Promise.all([
+                fetch(`/api/users/${userId}`, { headers: { 'Authorization': 'Bearer ' + token } }).catch(() => ({ ok: false })),
+                fetch('/api/items', { headers: { 'Authorization': 'Bearer ' + token } }).catch(() => ({ ok: false })),
+                fetch(`/api/orders/user/${userId}`, { headers: { 'Authorization': 'Bearer ' + token } })
+            ]);
+
             if (userRes.ok) userProfile = await userRes.json();
 
-            // Fetch Orders
-            const ordersRes = await fetch(`/api/orders/user/${userId}`, {
-                headers: { 'Authorization': 'Bearer ' + token }
-            });
-            
+            if (itemsRes.ok) {
+                const allItems = await itemsRes.json();
+                allItems.forEach(it => {
+                    if (it.gambar_item) {
+                        itemImagesById[it.id_item] = it.gambar_item;
+                        if (it.nama_item) itemImagesByName[it.nama_item.toLowerCase()] = it.gambar_item;
+                    }
+                });
+            }
+
             if (!ordersRes.ok) throw new Error('Failed to fetch');
             ordersData = await ordersRes.json();
+            ordersLoadStatus = 'loaded';
             
             renderOrdersList();
 
         } catch (error) {
+            ordersLoadStatus = 'error';
             document.getElementById('ordersContainer').innerHTML = 
-                `<div class="empty-state">Gagal memuat riwayat pesanan.</div>`;
+                `<div class="empty-state">${t('orders.loadError')}</div>`;
         }
     }
 
@@ -292,7 +453,7 @@
         const container = document.getElementById('ordersContainer');
         
         if (!ordersData || ordersData.length === 0) {
-            container.innerHTML = `<div class="empty-state">Anda belum memiliki riwayat pesanan.</div>`;
+            container.innerHTML = `<div class="empty-state">${t('orders.empty')}</div>`;
             return;
         }
 
@@ -300,17 +461,17 @@
             const status = getStatusData(order.status);
             // Grab the first item representing the order
             const firstItem = (order.orderItems && order.orderItems.length > 0) ? order.orderItems[0] : null;
-            const itemName = firstItem ? firstItem.nama_item : 'Pesanan BarangKita';
+            const itemName = firstItem ? firstItem.nama_item : t('orders.defaultItemName');
             const itemPrice = firstItem ? firstItem.harga : order.total_pembayaran;
-            const icon = guessIcon(itemName);
+            const itemThumb = renderProductImage(firstItem);
 
             return `
             <div class="order-card" onclick="openDetail(${order.id_order})">
                 <div class="card-left">
-                    <div class="item-icon">${icon}</div>
+                    <div class="item-icon">${itemThumb}</div>
                     <div class="item-info">
                         <div class="item-title">${itemName}</div>
-                        <div class="item-seller">by BarangKita Official</div>
+                        <div class="item-seller">${t('common.by')} BarangKita Official</div>
                         <div class="item-price">${formatRupiah(itemPrice)}</div>
                     </div>
                 </div>
@@ -329,9 +490,10 @@
         const order = ordersData.find(o => o.id_order === orderId);
         if (!order) return;
 
+        activeDetailOrderId = orderId;
         const status = getStatusData(order.status);
         const detailContainer = document.getElementById('detailView');
-        const alamat = userProfile.alamat || 'Alamat tidak diisi';
+        const alamat = userProfile.alamat || t('orders.addressNotFilled');
         
         // Build items HTML
         let itemsHtml = '';
@@ -344,10 +506,10 @@
                 totalQty += item.jumlah;
                 return `
                 <div class="detail-product">
-                    <div class="item-icon">${guessIcon(item.nama_item)}</div>
+                    <div class="item-icon">${renderProductImage(item)}</div>
                     <div class="detail-product-info">
                         <div class="item-title">${item.nama_item}</div>
-                        <div class="item-seller">by BarangKita Official</div>
+                        <div class="item-seller">${t('common.by')} BarangKita Official</div>
                         <div class="detail-product-price-row">
                             <span class="detail-qty">${item.jumlah}x ${formatRupiah(item.harga)}</span>
                             <span class="detail-total">${formatRupiah(item.subtotal)}</span>
@@ -356,65 +518,98 @@
                 </div>`;
             }).join('');
         } else {
-            itemsHtml = `<div class="detail-qty">Detail item tidak ditemukan.</div>`;
+            itemsHtml = `<div class="detail-qty">${t('orders.itemDetailNotFound')}</div>`;
             subtotalItems = order.total_pembayaran; // fallback
         }
 
-        const ongkir = getOngkosKirim();
-        const totalSemua = subtotalItems + ongkir; 
+        const ongkir = getOngkosKirim(order);
+        const totalSemua = order.total_pembayaran ? Number(order.total_pembayaran) : (subtotalItems + ongkir); 
 
         detailContainer.innerHTML = `
+            <button class="btn-back-detail" onclick="goBack()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                ${t('orders.backToList')}
+            </button>
+
             <div class="detail-section">
                 <div class="detail-header-flex">
                     <div class="detail-order-id"># BK-${new Date(order.tanggal_order).getFullYear()}${String(order.id_order).padStart(5, '0')}</div>
                     <div class="status-badge ${status.cssClass}">${status.text}</div>
                 </div>
-                <div class="detail-date">Tanggal Pesanan: ${formatIndoDate(order.tanggal_order)}</div>
+                <div class="detail-date">${t('orders.orderDate', { date: formatIndoDate(order.tanggal_order) })}</div>
             </div>
 
             <div class="detail-section">
-                <div class="section-title">PRODUK</div>
+                <div class="section-title">${t('orders.sectionProduct')}</div>
                 ${itemsHtml}
             </div>
 
             <div class="detail-section">
-                <div class="section-title">PENGIRIMAN</div>
+                <div class="section-title">${t('orders.sectionShipping')}</div>
                 <div class="shipping-row">
-                    <div class="shipping-icon">📍</div>
                     <div class="shipping-text-col">
-                        <span class="shipping-label">Alamat Pengiriman</span>
+                        <span class="shipping-label">${t('orders.shippingAddress')}</span>
                         <span class="shipping-val">${alamat}</span>
                     </div>
                 </div>
                 <div class="shipping-row">
-                    <div class="shipping-icon">🚚</div>
                     <div class="shipping-text-col">
-                        <span class="shipping-label">Kurir</span>
-                        <span class="shipping-val">JNE Express</span>
+                        <span class="shipping-label">${t('orders.courier')}</span>
+                        <span class="shipping-val">${order.kurir && order.kurir.trim() ? escapeHtml(order.kurir) : t('orders.courierNotSet')}</span>
                     </div>
                 </div>
                 <div class="shipping-row">
-                    <div class="shipping-icon">📦</div>
                     <div class="shipping-text-col">
-                        <span class="shipping-label">Nomor Resi</span>
-                        <span class="shipping-val">JNE${new Date(order.tanggal_order).getFullYear()}${String(order.id_order).padStart(6, '0')}</span>
+                        <span class="shipping-label">${t('orders.trackingNumber')}</span>
+                        <span class="shipping-val">${order.nomor_resi && order.nomor_resi.trim() ? escapeHtml(order.nomor_resi) : t('orders.trackingNotAvailable')}</span>
                     </div>
                 </div>
             </div>
 
             <div class="detail-section">
-                <div class="section-title">RINCIAN HARGA</div>
+                <div class="section-title">${t('orders.sectionPrice')}</div>
                 <div class="price-row">
-                    <span>Subtotal (${totalQty} produk)</span>
+                    <span>${t('orders.subtotalQty', { count: totalQty })}</span>
                     <span>${formatRupiah(subtotalItems)}</span>
                 </div>
                 <div class="price-row">
-                    <span>Ongkos Kirim</span>
+                    <span>${t('orders.shippingCost')}</span>
                     <span>${formatRupiah(ongkir)}</span>
                 </div>
                 <div class="price-row total">
-                    <span>Total Pembayaran</span>
+                    <span>${t('orders.totalPayment')}</span>
                     <span>${formatRupiah(totalSemua)}</span>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <div class="section-title">${t('orders.sectionProof')}</div>
+                <div class="proof-detail-box">
+                    ${order.bukti_transfer ? `
+                    <div class="proof-thumb-row">
+                        <div class="proof-thumb-card" onclick="openProofLightbox('${escapeHtml(order.bukti_transfer)}')" title="${escapeHtml(t('orders.clickToZoom'))}">
+                            <img src="${escapeHtml(order.bukti_transfer)}" alt="Bukti Transfer" />
+                        </div>
+                        <div class="proof-info-col">
+                            <div class="proof-note uploaded">${order.status === 'CONFIRMED' ? t('orders.proofVerified') : t('orders.proofWaiting')}</div>
+                            <div class="proof-btn-row">
+                                <button type="button" class="btn-proof-action btn-proof-secondary" onclick="openProofLightbox('${escapeHtml(order.bukti_transfer)}')">${t('orders.viewFullImage')}</button>
+                                ${order.status === 'PENDING' ? `
+                                <input type="file" id="detailProofFile" accept="image/png, image/jpeg, image/jpg, image/webp" style="display:none;" onchange="uploadOrderProof(${order.id_order}, this)" />
+                                <button type="button" id="btnUploadDetailProof" class="btn-proof-action btn-proof-primary" onclick="document.getElementById('detailProofFile').click()">${t('orders.replaceProof')}</button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>` : `
+                    <div class="proof-info-col">
+                        <div class="proof-note">${order.status === 'PENDING' ? t('orders.proofNotUploadedPending') : t('orders.proofNotUploadedOther')}</div>
+                        ${order.status === 'PENDING' ? `
+                        <div class="proof-btn-row">
+                            <input type="file" id="detailProofFile" accept="image/png, image/jpeg, image/jpg, image/webp" style="display:none;" onchange="uploadOrderProof(${order.id_order}, this)" />
+                            <button type="button" id="btnUploadDetailProof" class="btn-proof-action btn-proof-primary" onclick="document.getElementById('detailProofFile').click()">${t('orders.uploadProofBtn')}</button>
+                            <a href="/final-checkout?orderId=${order.id_order}&total=${totalSemua}" class="btn-proof-action btn-proof-secondary">${t('orders.viewBankAccounts')}</a>
+                        </div>` : ''}
+                    </div>`}
                 </div>
             </div>
         `;
@@ -426,9 +621,21 @@
         // Safely update title and back button if they exist
         const navTitle = document.getElementById('navTitle');
         const btnBack = document.getElementById('btnBack');
-        if (navTitle) navTitle.textContent = 'Detail Pesanan';
+        if (navTitle) navTitle.textContent = t('orders.orderDetail');
         if (btnBack) btnBack.onclick = goBack;
     }
+
+    window.addEventListener('languageChanged', () => {
+        if (ordersLoadStatus === 'loaded') {
+            renderOrdersList();
+            if (activeDetailOrderId !== null) {
+                openDetail(activeDetailOrderId);
+            }
+        } else if (ordersLoadStatus === 'error') {
+            document.getElementById('ordersContainer').innerHTML = 
+                `<div class="empty-state">${t('orders.loadError')}</div>`;
+        }
+    });
 
     // Boot
     initPage();

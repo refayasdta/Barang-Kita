@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <script src="/js/i18n.js"></script>
     <script src="/js/auth-interceptor.js"></script>
+    <script src="/js/page-transition.js"></script>
     <meta name="view-transition" content="same-origin">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detail Produk - BarangKita</title>
+    <title>barangkita</title>
+    <link rel="icon" type="image/png" href="/assets/favicon-barangkita.png">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -29,23 +32,24 @@
         .nav-search input { width: 100%; padding: 10px 44px 10px 20px; border: 1.5px solid #e0dbd0; border-radius: 50px; font-size: 14px; font-family: 'Poppins', sans-serif; background: #fff; color: #333; outline: none; transition: border-color 0.2s; }
         .nav-search input:focus { border-color: #1A5FCC; }
         .nav-search input::placeholder { color: #aaa; }
-        .nav-search .search-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #888; font-size: 16px; cursor: pointer; }
+        .nav-search .search-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #888; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: color 0.2s; }
+        .nav-search .search-icon:hover { color: #1A5FCC; }
         .nav-icons { display: flex; align-items: center; gap: 20px; }
         .nav-icon-btn { background: none; border: none; cursor: pointer; position: relative; color: #444; font-size: 22px; display: flex; align-items: center; transition: color 0.2s; }
         .nav-icon-btn:hover { color: #1A5FCC; }
         .cart-badge { position: absolute; top: -6px; right: -8px; background: #F5A623; color: white; font-size: 10px; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-        .btn-admin-panel { display: none; align-items: center; gap: 6px; padding: 8px 18px; background: #1A5FCC; color: white; border: none; border-radius: 50px; font-size: 13px; font-weight: 700; font-family: 'Poppins', sans-serif; cursor: pointer; transition: background 0.2s; }
-        .btn-admin-panel:hover { background: #154fa8; }
+        .btn-admin-panel { display: none; align-items: center; justify-content: center; padding: 0; background: none; color: #444; border: none; cursor: pointer; transition: color 0.2s; }
+        .btn-admin-panel:hover { color: #1A5FCC; }
         @media (max-width: 768px) { .navbar { padding: 0 20px; } .nav-search { margin: 0 16px; } }
 
         /* ══════════════════════════════
            MAIN DETAIL SECTION
         ══════════════════════════════ */
         .detail-section {
-            padding: 48px 80px;
+            padding: clamp(24px, 4vw, 48px) clamp(16px, 5vw, 80px);
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 60px;
+            gap: clamp(24px, 4vw, 60px);
             align-items: start;
             max-width: 1400px;
             margin: 0 auto;
@@ -75,14 +79,18 @@
         }
 
         .image-inner img {
-            max-width: 70%;
-            max-height: 70%;
-            object-fit: contain;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .image-inner .img-placeholder {
-            font-size: 80px;
-            opacity: 0.35;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            opacity: 0.45;
         }
 
         /* ── RIGHT: Info ── */
@@ -91,18 +99,18 @@
         }
 
         .detail-name {
-            font-size: 32px;
+            font-size: clamp(22px, 3vw, 32px);
             font-weight: 800;
             color: #1a1a1a;
             line-height: 1.25;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .detail-price {
-            font-size: 28px;
+            font-size: clamp(20px, 2.5vw, 28px);
             font-weight: 800;
             color: #1A5FCC;
-            margin-bottom: 28px;
+            margin-bottom: 24px;
         }
 
         .detail-desc-label {
@@ -146,25 +154,15 @@
 
         .btn-add-cart:hover { background: #38c5c1; }
         .btn-add-cart:active { transform: scale(0.98); }
-
-        .btn-wishlist {
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            border: 2px solid #F5A623;
-            background: transparent;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 20px;
-            flex-shrink: 0;
-            transition: background 0.2s;
-            color: #F5A623;
+        .btn-add-cart:disabled,
+        .btn-add-cart.in-cart {
+            background: #b8c2cc;
+            color: #ffffff;
+            cursor: not-allowed;
+            transform: none;
         }
-
-        .btn-wishlist:hover { background: #fff8ee; }
-        .btn-wishlist.active { background: #F5A623; color: white; }
+        .btn-add-cart:disabled:hover,
+        .btn-add-cart.in-cart:hover { background: #b8c2cc; }
 
         /* ── Toast notification ── */
         .toast {
@@ -193,7 +191,7 @@
            PRODUK LAIN SECTION
         ══════════════════════════════ */
         .other-section {
-            padding: 0 80px 60px;
+            padding: 0 clamp(16px, 5vw, 80px) 60px;
             max-width: 1400px;
             margin: 0 auto;
         }
@@ -240,9 +238,10 @@
         }
 
         .item-card-image img {
-            width: 70%;
-            height: 70%;
-            object-fit: contain;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .item-card-image .img-placeholder { font-size: 52px; opacity: 0.35; }
@@ -311,40 +310,52 @@
         /* ══════════════════════════════
            RESPONSIVE
         ══════════════════════════════ */
-        @media (max-width: 1000px) {
-            .detail-section { grid-template-columns: 1fr; padding: 32px 32px; gap: 32px; }
-            .other-section { padding: 0 32px 48px; }
-            .other-grid { grid-template-columns: repeat(2, 1fr); }
+        @media (max-width: 900px) {
+            .detail-section { grid-template-columns: 1fr; padding: 24px 16px; gap: 24px; }
+            .image-card { max-width: 440px; width: 100%; margin: 0 auto; padding: 18px; }
+            .other-section { padding: 8px 16px 48px; }
+            .other-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
         }
 
         @media (max-width: 600px) {
-            .detail-name { font-size: 24px; }
-            .other-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+            .item-card-body { padding: 12px 12px 14px; }
+            .item-card-name { font-size: 13px; }
+            .item-card-seller { font-size: 11px; margin-bottom: 6px; }
+            .item-card-price { font-size: 14px; margin-bottom: 10px; }
+            .btn-detail { padding: 9px 6px; font-size: 12px; }
+        }
+
+        @media (max-width: 340px) {
+            .other-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
 <nav class="navbar">
-    <a href="/home" class="nav-logo" id="navLogo">
+    <a href="/home" class="nav-logo" id="navLogo" onclick="return bkTransitionLink(event, '/home')">
         <img src="/assets/logo-barangkita-final.png" alt="BarangKita"
-             onerror="this.parentElement.innerHTML='<div class=\'nav-logo-fallback\'><span class=\'logo-icon\'>🚶</span><span class=\'logo-name\'>barangkita</span></div>'">
+             onerror="this.parentElement.innerHTML='<div class=\'nav-logo-fallback\'><span class=\'logo-name\'>barangkita</span></div>'">
     </a>
 
     <div class="nav-search">
-        <input type="text" id="searchInput" placeholder="Cari produk..."
-               onkeydown="if(event.key==='Enter') window.location.href='/home?search='+this.value"/>
-        <span class="search-icon"
-              onclick="window.location.href='/home?search='+document.getElementById('searchInput').value">🔍</span>
+        <input type="text" id="searchInput" placeholder="Cari produk..." data-i18n-placeholder="nav.searchPlaceholder"
+               onkeydown="if(event.key==='Enter') bkSlideTo('/home?search='+encodeURIComponent(this.value.trim()))"/>
+        <span class="search-icon" title="Cari" data-i18n-title="nav.searchTitle"
+              onclick="bkSlideTo('/home?search='+encodeURIComponent(document.getElementById('searchInput').value.trim()))">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </span>
     </div>
 
     <div class="nav-icons">
-        <button class="nav-icon-btn" onclick="window.location.href='/profile'" title="Profile">👤</button>
-        <button class="btn-admin-panel" id="adminPanelBtn" onclick="window.location.href='/admin-dashboard'">
-            ⚙ Admin Panel
+        <button class="nav-icon-btn" onclick="bkTransitionTo('/profile')" title="Profile" aria-label="Profile" data-i18n-title="nav.profile" data-i18n-aria-label="nav.profile">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
         </button>
-        <button class="nav-icon-btn" onclick="window.location.href='/cart'" title="Keranjang">
-            🛒
+        <button class="btn-admin-panel" id="adminPanelBtn" onclick="bkSlideTo('/admin-dashboard')" title="Admin Panel" aria-label="Admin Panel" data-i18n-title="nav.adminPanel" data-i18n-aria-label="nav.adminPanel">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9.807V6a1 1 0 0 0-1-1c-2 0-4.49-1.19-6.24-2.72a1.17 1.17 0 0 0-1.52 0C9.5 3.8 7 5 5 5a1 1 0 0 0-1 1v7c0 3.88 2.107 6.254 5 7.796"/><path d="M19 17v-2a2 2 0 0 0-4 0v2"/><rect x="13" y="17" width="8" height="5" rx="1"/></svg>
+        </button>
+        <button class="nav-icon-btn" onclick="bkTransitionTo('/cart')" title="Keranjang" aria-label="Keranjang" data-i18n-title="nav.cart" data-i18n-aria-label="nav.cart">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg>
             <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
         </button>
     </div>
@@ -353,12 +364,12 @@
 <div class="detail-section" id="detailSection">
     <div class="loading-state" style="grid-column:1/-1;">
         <div class="spinner"></div>
-        <div>Memuat produk...</div>
+        <div data-i18n="common.loadingProducts">Memuat produk...</div>
     </div>
 </div>
 
 <div class="other-section">
-    <h2>Produk Lain</h2>
+    <h2 data-i18n="detail.otherProducts">Produk Lain</h2>
     <div class="other-grid" id="otherGrid">
         <div class="loading-state">
             <div class="spinner"></div>
@@ -392,20 +403,51 @@
         if (document.referrer) {
             window.history.back();
         } else {
-            window.location.href = '/home';
+            bkSlideTo('/home');
+        }
+    }
+
+    const DETAIL_PLACEHOLDER_SVG = `<div class="img-placeholder"><svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg></div>`;
+    const CARD_PLACEHOLDER_SVG = `<div class="img-placeholder"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg></div>`;
+    const ADD_TO_CART_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5h6"/><path d="M19 2v6"/><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.564 5H12"/><path d="M6.25 14h12.712a2 2 0 0 0 1.991-1.57l.172-1.041"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg>`;
+    const IN_CART_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+    let currentItemData = null;
+    let detailNotFound = false;
+    let cachedOtherItems = [];
+    let otherItemsState = 'loading'; // 'loading' | 'loaded' | 'error'
+    let isItemInCart = false;
+    let isAddingToCart = false;
+
+    function renderActionRow() {
+        const row = document.getElementById('detailActionRow');
+        if (!row || !currentItemData) return;
+        if (isItemInCart) {
+            row.innerHTML = `
+                <button class="btn-add-cart in-cart" id="addToCartBtn" disabled>
+                    ${IN_CART_ICON} ${t('detail.alreadyInCartBtn')}
+                </button>
+            `;
+        } else {
+            row.innerHTML = `
+                <button class="btn-add-cart" id="addToCartBtn" onclick="addToCart(${currentItemData.id_item})">
+                    ${ADD_TO_CART_ICON} ${t('detail.addToCart')}
+                </button>
+            `;
         }
     }
 
     // ── Render main item detail ──
     function renderDetail(item) {
+        currentItemData = item;
         const section = document.getElementById('detailSection');
         section.innerHTML = `
             <div class="image-card">
                 <div class="image-inner">
                     ${item.gambar_item
                         ? `<img src="${item.gambar_item}" alt="${item.nama_item}"
-                                onerror="this.parentElement.innerHTML='<div class=\'img-placeholder\'>📦</div>'">`
-                        : `<div class="img-placeholder">📦</div>`
+                                onerror="this.parentElement.innerHTML=DETAIL_PLACEHOLDER_SVG">`
+                        : DETAIL_PLACEHOLDER_SVG
                     }
                 </div>
             </div>
@@ -413,18 +455,42 @@
             <div class="detail-info">
                 <div class="detail-name">${item.nama_item}</div>
                 <div class="detail-price">${formatRupiah(item.harga)}</div>
-                <div class="detail-desc-label">Deskripsi Produk</div>
-                <div class="detail-desc">${item.deskripsi || 'Tidak ada deskripsi.'}</div>
-                <div class="action-row">
-                    <button class="btn-add-cart" onclick="addToCart(${item.id_item})">
-                        🛒 Tambah ke Keranjang
-                    </button>
-                    <button class="btn-wishlist" id="wishlistBtn" onclick="toggleWishlist(${item.id_item})">
-                        ♡
-                    </button>
-                </div>
+                <div class="detail-desc-label">${t('detail.descLabel')}</div>
+                <div class="detail-desc">${item.deskripsi || t('detail.noDesc')}</div>
+                <div class="action-row" id="detailActionRow"></div>
             </div>
         `;
+        renderActionRow();
+    }
+
+    function renderOtherItems() {
+        const grid = document.getElementById('otherGrid');
+        if (otherItemsState === 'error') {
+            grid.innerHTML = `<div class="loading-state" style="color:#aaa;">${t('detail.loadOtherError')}</div>`;
+            return;
+        }
+        if (otherItemsState !== 'loaded') return;
+        if (cachedOtherItems.length === 0) {
+            grid.innerHTML = `<div class="loading-state" style="color:#aaa;">${t('detail.noOtherProducts')}</div>`;
+            return;
+        }
+        grid.innerHTML = cachedOtherItems.map(item => `
+            <a class="item-card" href="/item-detail?id=${item.id_item}">
+                <div class="item-card-image">
+                    ${item.gambar_item
+                        ? `<img src="${item.gambar_item}" alt="${item.nama_item}"
+                                onerror="this.parentElement.innerHTML=CARD_PLACEHOLDER_SVG">`
+                        : CARD_PLACEHOLDER_SVG
+                    }
+                </div>
+                <div class="item-card-body">
+                    <div class="item-card-name">${item.nama_item}</div>
+                    <div class="item-card-seller">${t('common.by')} ${item.adminUsername || 'BarangKita'}</div>
+                    <div class="item-card-price">${formatRupiah(item.harga)}</div>
+                    <button class="btn-detail">${t('common.viewDetail')}</button>
+                </div>
+            </a>
+        `).join('');
     }
 
     // ── Load item detail ──
@@ -442,16 +508,19 @@
                 return;
             }
 
+            detailNotFound = false;
             renderDetail(item);
+            if (window.bkNotifyDetailReady) window.bkNotifyDetailReady();
         } catch (err) {
+            detailNotFound = true;
             document.getElementById('detailSection').innerHTML =
-                `<div class="loading-state" style="grid-column:1/-1; color:#e74c3c;">Produk tidak ditemukan.</div>`;
+                `<div class="loading-state" style="grid-column:1/-1; color:#e74c3c;">${t('detail.notFound')}</div>`;
+            if (window.bkNotifyDetailReady) window.bkNotifyDetailReady();
         }
     }
 
     // ── Load other items (random, max 4, exclude current & sold out) ──
     async function loadOtherItems(currentId) {
-        const grid = document.getElementById('otherGrid');
         try {   
             const res = await fetch('/api/items', {
                 headers: { 'Authorization': 'Bearer ' + token }
@@ -462,38 +531,54 @@
             const others = allItems.filter(i => i.id_item !== currentId && i.stok > 0);
 
             // Shuffle and take max 4
-            const shuffled = others.sort(() => Math.random() - 0.5).slice(0, 4);
-
-            if (shuffled.length === 0) {
-                grid.innerHTML = `<div class="loading-state" style="color:#aaa;">Tidak ada produk lain.</div>`;
-                return;
-            }
-
-            grid.innerHTML = shuffled.map(item => `
-                <a class="item-card" href="/item-detail?id=${item.id_item}">
-                    <div class="item-card-image">
-                        ${item.gambar_item
-                            ? `<img src="${item.gambar_item}" alt="${item.nama_item}"
-                                    onerror="this.parentElement.innerHTML='<div class=\'img-placeholder\'>📦</div>'">`
-                            : `<div class="img-placeholder">📦</div>`
-                        }
-                    </div>
-                    <div class="item-card-body">
-                        <div class="item-card-name">${item.nama_item}</div>
-                        <div class="item-card-seller">by ${item.adminUsername || 'BarangKita'}</div>
-                        <div class="item-card-price">${formatRupiah(item.harga)}</div>
-                        <button class="btn-detail">Lihat Detail</button>
-                    </div>
-                </a>
-            `).join('');
+            cachedOtherItems = others.sort(() => Math.random() - 0.5).slice(0, 4);
+            otherItemsState = 'loaded';
+            renderOtherItems();
 
         } catch (err) {
-            grid.innerHTML = `<div class="loading-state" style="color:#aaa;">Gagal memuat produk lain.</div>`;
+            otherItemsState = 'error';
+            renderOtherItems();
         }
+    }
+
+    window.addEventListener('languageChanged', () => {
+        if (currentItemData) {
+            renderDetail(currentItemData);
+        } else if (detailNotFound) {
+            document.getElementById('detailSection').innerHTML =
+                `<div class="loading-state" style="grid-column:1/-1; color:#e74c3c;">${t('detail.notFound')}</div>`;
+        }
+        renderOtherItems();
+    });
+
+    // ── Check if current item is already in user's cart ──
+    async function checkItemInCart(itemId) {
+        const authToken = localStorage.getItem('token');
+        if (!authToken) return;
+        const userId = getUserIdFromToken(authToken);
+        if (!userId) return;
+
+        try {
+            const res = await fetch(`/api/carts/user/${userId}`, {
+                headers: { 'Authorization': 'Bearer ' + authToken }
+            });
+            if (!res.ok) return;
+            const carts = await res.json();
+            if (Array.isArray(carts)) {
+                isItemInCart = carts.some(c => Number(c.id_item) === Number(itemId));
+                renderActionRow();
+            }
+        } catch (err) {}
     }
 
     // ── Add to Cart ──
     async function addToCart(itemId) {
+        if (isItemInCart) {
+            showToast(t('detail.alreadyInCart'));
+            return;
+        }
+        if (isAddingToCart) return;
+
         const token = localStorage.getItem('token');
         if (!token) {
             window.location.href = '/login';
@@ -510,10 +595,11 @@
         }
 
         if (!userId) {
-            alert("Sesi tidak valid, silakan login ulang.");
+            alert(t('common.sessionInvalid'));
             return;
         }
 
+        isAddingToCart = true;
         try {
             const res = await fetch('/api/carts', {
                 method: 'POST',
@@ -529,27 +615,26 @@
             });
 
             if (res.ok) {
-                showToast('✅ Produk ditambahkan ke keranjang!');
+                isItemInCart = true;
+                renderActionRow();
+                const badge = document.getElementById('cartBadge');
+                if (badge) {
+                    const nextCount = (parseInt(badge.textContent, 10) || 0) + 1;
+                    badge.textContent = nextCount;
+                    badge.style.display = 'flex';
+                }
+                showToast(t('detail.addedToCart'));
+            } else if (res.status === 409) {
+                isItemInCart = true;
+                renderActionRow();
+                showToast(t('detail.alreadyInCart'));
             } else {
-                showToast('❌ Gagal menambahkan ke keranjang.');
+                showToast(t('detail.addToCartError'));
             }
         } catch (err) {
-            showToast('❌ Koneksi gagal.');
-        }
-    }
-
-    // ── Wishlist toggle (local only for now) ──
-    function toggleWishlist(itemId) {
-        const btn = document.getElementById('wishlistBtn');
-        const isActive = btn.classList.contains('active');
-        if (isActive) {
-            btn.classList.remove('active');
-            btn.textContent = '♡';
-            showToast('Dihapus dari wishlist');
-        } else {
-            btn.classList.add('active');
-            btn.textContent = '♥';
-            showToast('❤️ Ditambahkan ke wishlist!');
+            showToast(t('common.connectionError'));
+        } finally {
+            isAddingToCart = false;
         }
     }
 
@@ -557,7 +642,7 @@
     function getUserIdFromToken(token) {
         try {
             const payload = JSON.parse(atob(token.split('.')[1]));
-            return payload.id || payload.sub || null;
+            return payload.id_akun || payload.id || payload.sub || null;
         } catch { return null; }
     }
 
@@ -568,6 +653,7 @@
     } else {
         currentItemId = itemId;
         loadDetail(itemId);
+        checkItemInCart(itemId);
         loadOtherItems(itemId);
     }
 

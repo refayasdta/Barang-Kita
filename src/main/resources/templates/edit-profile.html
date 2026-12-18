@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <script src="/js/i18n.js"></script>
     <script src="/js/auth-interceptor.js"></script>
+    <script src="/js/page-transition.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Profil - BarangKita</title>
+    <title>barangkita</title>
+    <link rel="icon" type="image/png" href="/assets/favicon-barangkita.png">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -29,13 +32,14 @@
         .nav-search input { width: 100%; padding: 10px 44px 10px 20px; border: 1.5px solid #e0dbd0; border-radius: 50px; font-size: 14px; font-family: 'Poppins', sans-serif; background: #fff; color: #333; outline: none; transition: border-color 0.2s; }
         .nav-search input:focus { border-color: #1A5FCC; }
         .nav-search input::placeholder { color: #aaa; }
-        .nav-search .search-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #888; font-size: 16px; cursor: pointer; }
+        .nav-search .search-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #888; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: color 0.2s; }
+        .nav-search .search-icon:hover { color: #1A5FCC; }
         .nav-icons { display: flex; align-items: center; gap: 20px; }
         .nav-icon-btn { background: none; border: none; cursor: pointer; position: relative; color: #444; font-size: 22px; display: flex; align-items: center; transition: color 0.2s; }
         .nav-icon-btn:hover { color: #1A5FCC; }
         .cart-badge { position: absolute; top: -6px; right: -8px; background: #F5A623; color: white; font-size: 10px; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-        .btn-admin-panel { display: none; align-items: center; gap: 6px; padding: 8px 18px; background: #1A5FCC; color: white; border: none; border-radius: 50px; font-size: 13px; font-weight: 700; font-family: 'Poppins', sans-serif; cursor: pointer; transition: background 0.2s; }
-        .btn-admin-panel:hover { background: #154fa8; }
+        .btn-admin-panel { display: none; align-items: center; justify-content: center; padding: 0; background: none; color: #444; border: none; cursor: pointer; transition: color 0.2s; }
+        .btn-admin-panel:hover { color: #1A5FCC; }
         @media (max-width: 768px) { .navbar { padding: 0 20px; } .nav-search { margin: 0 16px; } }
 
         /* ══ CONTENT ══ */
@@ -99,7 +103,7 @@
             object-fit: cover;
         }
 
-        .avatar-icon { font-size: 38px; color: #4A3F8F; }
+        .avatar-icon { display: flex; align-items: center; justify-content: center; color: #4A3F8F; }
 
         /* Camera button */
         .camera-btn {
@@ -109,13 +113,13 @@
             width: 30px;
             height: 30px;
             background: #4DD9D5;
+            color: white;
             border: none;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            font-size: 14px;
             box-shadow: 0 2px 6px rgba(0,0,0,0.15);
             transition: background 0.2s;
             z-index: 2;
@@ -231,25 +235,29 @@
 <body>
 
 <nav class="navbar">
-    <a href="/home" class="nav-logo" id="navLogo">
+    <a href="/home" class="nav-logo" id="navLogo" onclick="return bkTransitionLink(event, '/home')">
         <img src="/assets/logo-barangkita-final.png" alt="BarangKita"
-             onerror="this.parentElement.innerHTML='<div class=\'nav-logo-fallback\'><span class=\'logo-icon\'>🚶</span><span class=\'logo-name\'>barangkita</span></div>'">
+             onerror="this.parentElement.innerHTML='<div class=\'nav-logo-fallback\'><span class=\'logo-name\'>barangkita</span></div>'">
     </a>
 
     <div class="nav-search">
-        <input type="text" id="searchInput" placeholder="Cari produk..."
-               onkeydown="if(event.key==='Enter') window.location.href='/home?search='+this.value"/>
-        <span class="search-icon"
-              onclick="window.location.href='/home?search='+document.getElementById('searchInput').value">🔍</span>
+        <input type="text" id="searchInput" placeholder="Cari produk..." data-i18n-placeholder="nav.searchPlaceholder"
+               onkeydown="if(event.key==='Enter') bkSlideTo('/home?search='+encodeURIComponent(this.value.trim()))"/>
+        <span class="search-icon" title="Cari" data-i18n-title="nav.searchTitle"
+              onclick="bkSlideTo('/home?search='+encodeURIComponent(document.getElementById('searchInput').value.trim()))">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </span>
     </div>
 
     <div class="nav-icons">
-        <button class="nav-icon-btn" onclick="window.location.href='/profile'" title="Profile">👤</button>
-        <button class="btn-admin-panel" id="adminPanelBtn" onclick="window.location.href='/admin-dashboard'">
-            ⚙ Admin Panel
+        <button class="nav-icon-btn" onclick="bkTransitionTo('/profile')" title="Profile" aria-label="Profile" data-i18n-title="nav.profile" data-i18n-aria-label="nav.profile">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
         </button>
-        <button class="nav-icon-btn" onclick="window.location.href='/cart'" title="Keranjang">
-            🛒
+        <button class="btn-admin-panel" id="adminPanelBtn" onclick="bkSlideTo('/admin-dashboard')" title="Admin Panel" aria-label="Admin Panel" data-i18n-title="nav.adminPanel" data-i18n-aria-label="nav.adminPanel">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9.807V6a1 1 0 0 0-1-1c-2 0-4.49-1.19-6.24-2.72a1.17 1.17 0 0 0-1.52 0C9.5 3.8 7 5 5 5a1 1 0 0 0-1 1v7c0 3.88 2.107 6.254 5 7.796"/><path d="M19 17v-2a2 2 0 0 0-4 0v2"/><rect x="13" y="17" width="8" height="5" rx="1"/></svg>
+        </button>
+        <button class="nav-icon-btn" onclick="bkTransitionTo('/cart')" title="Keranjang" aria-label="Keranjang" data-i18n-title="nav.cart" data-i18n-aria-label="nav.cart">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg>
             <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
         </button>
     </div>
@@ -261,9 +269,11 @@
         <div class="card-banner">
             <div class="avatar-wrapper">
                 <div class="avatar-inner" id="avatarPreview">
-                    <span class="avatar-icon">👤</span>
+                    <span class="avatar-icon"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>
                 </div>
-                <button class="camera-btn" onclick="document.getElementById('avatarInput').click()" title="Ubah foto">📷</button>
+                <button class="camera-btn" onclick="document.getElementById('avatarInput').click()" title="Ubah foto" aria-label="Ubah foto" data-i18n-title="editProfile.changePhoto" data-i18n-aria-label="editProfile.changePhoto">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                </button>
             </div>
         </div>
 
@@ -271,26 +281,26 @@
 
         <div class="card-body">
             <div class="field-group" id="group-nama">
-                <label class="field-label" id="label-nama">Nama Lengkap</label>
-                <input type="text" class="field-input" id="field-nama" placeholder="Masukkan data" />
+                <label class="field-label" id="label-nama" data-i18n="editProfile.fullName">Nama Lengkap</label>
+                <input type="text" class="field-input" id="field-nama" placeholder="Masukkan data" data-i18n-placeholder="editProfile.enterDataPlaceholder" />
             </div>
 
             <div class="field-group" id="group-telepon">
-                <label class="field-label">Nomor Telepon</label>
+                <label class="field-label" data-i18n="editProfile.phone">Nomor Telepon</label>
                 <input type="tel" class="field-input" id="field-telepon" placeholder="+62 xxx-xxxx-xxxx" />
             </div>
 
             <div class="field-group" id="group-alamat">
-                <label class="field-label">Alamat</label>
-                <textarea class="field-input" id="field-alamat" placeholder="Masukkan alamat lengkap..."></textarea>
+                <label class="field-label" data-i18n="editProfile.address">Alamat</label>
+                <textarea class="field-input" id="field-alamat" placeholder="Masukkan alamat lengkap..." data-i18n-placeholder="editProfile.addressPlaceholder"></textarea>
             </div>
 
             <div class="error-msg" id="errorMsg"></div>
 
             <div class="action-buttons">
-                <button class="btn-batal" onclick="window.location.href='/profile'">Batal</button>
-                <button class="btn-simpan" id="saveBtn" onclick="saveProfile()">
-                    💾 Simpan Profil
+                <button class="btn-batal" onclick="bkSlideTo('/profile')" data-i18n="common.cancel">Batal</button>
+                <button class="btn-simpan" id="saveBtn" onclick="saveProfile()" data-i18n="editProfile.saveProfile">
+                    Simpan Profile
                 </button>
             </div>
         </div>
@@ -298,26 +308,26 @@
 
     <div class="edit-card">
         <div class="card-body no-banner">
-            <h3 style="font-size: 18px; font-weight: 800; color: #1a1a1a; margin-bottom: 24px;">🔒 Ubah Password</h3>
+            <h3 style="font-size: 18px; font-weight: 800; color: #1a1a1a; margin-bottom: 24px;" data-i18n="editProfile.changePasswordTitle">Ubah Password</h3>
 
             <div class="field-group">
-                <label class="field-label">Password Lama</label>
-                <input type="password" class="field-input" id="oldPassword" placeholder="Masukkan password saat ini" />
+                <label class="field-label" data-i18n="editProfile.oldPassword">Password Lama</label>
+                <input type="password" class="field-input" id="oldPassword" placeholder="Masukkan password saat ini" data-i18n-placeholder="editProfile.oldPasswordPlaceholder" />
             </div>
 
             <div class="field-group">
-                <label class="field-label">Password Baru</label>
-                <input type="password" class="field-input" id="newPassword" placeholder="Masukkan password baru" />
+                <label class="field-label" data-i18n="editProfile.newPassword">Password Baru</label>
+                <input type="password" class="field-input" id="newPassword" placeholder="Masukkan password baru" data-i18n-placeholder="editProfile.newPasswordPlaceholder" />
             </div>
 
             <div class="field-group">
-                <label class="field-label">Konfirmasi Password Baru</label>
-                <input type="password" class="field-input" id="confirmPassword" placeholder="Ulangi password baru" />
+                <label class="field-label" data-i18n="editProfile.confirmPassword">Konfirmasi Password Baru</label>
+                <input type="password" class="field-input" id="confirmPassword" placeholder="Ulangi password baru" data-i18n-placeholder="editProfile.confirmPasswordPlaceholder" />
             </div>
 
             <div class="action-buttons" style="margin-top: 24px;">
-                <button class="btn-simpan" id="btnChangePassword" onclick="changePassword()" style="width: 100%;">
-                    🔑 Simpan Password Baru
+                <button class="btn-simpan" id="btnChangePassword" onclick="changePassword()" style="width: 100%;" data-i18n="editProfile.saveNewPassword">
+                    Simpan Password Baru
                 </button>
             </div>
         </div>
@@ -355,6 +365,8 @@
 
     const role = localStorage.getItem('role'); // Get the role!
 
+    const AVATAR_PLACEHOLDER_SVG = `<span class="avatar-icon"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>`;
+
     // ── Load existing profile data ──
     async function loadProfile() {
         const userPayload = getUserFromToken(token);
@@ -365,7 +377,9 @@
         if (role === 'Admin') {
             document.querySelector('.card-banner').style.display = 'none'; // Hide blue banner
             document.querySelector('.card-body').classList.add('no-banner');
-            document.getElementById('label-nama').textContent = 'Username';
+            const labelNama = document.getElementById('label-nama');
+            labelNama.setAttribute('data-i18n', 'editProfile.username');
+            labelNama.textContent = t('editProfile.username');
             document.getElementById('group-telepon').style.display = 'none'; // Hide Phone
             document.getElementById('group-alamat').style.display = 'none';  // Hide Address
         }
@@ -387,7 +401,7 @@
                     if (data.foto_profile) {
                         document.getElementById('avatarPreview').innerHTML =
                             `<img src="/images/${data.foto_profile}" alt="Avatar"
-                                  onerror="this.parentElement.innerHTML='<span class=\'avatar-icon\'>👤</span>'">`;
+                                  onerror="this.parentElement.innerHTML=AVATAR_PLACEHOLDER_SVG">`;
                     }
                 }
             }
@@ -401,13 +415,13 @@
         const saveBtn   = document.getElementById('saveBtn');
 
         if (!fieldNama) { 
-            errorEl.textContent = role === 'Admin' ? 'Username wajib diisi!' : 'Nama lengkap wajib diisi!'; 
+            errorEl.textContent = role === 'Admin' ? t('editProfile.usernameRequired') : t('editProfile.fullNameRequired'); 
             return; 
         }
 
         errorEl.textContent = '';
         saveBtn.disabled = true;
-        saveBtn.textContent = 'Menyimpan...';
+        saveBtn.textContent = t('common.saving');
 
         const userPayload = getUserFromToken(token);
         const userId = userPayload.id_akun || null;
@@ -438,17 +452,17 @@
             });
 
             if (res.ok) {
-                showToast('✅ Profil berhasil disimpan!');
-                setTimeout(() => window.location.href = '/profile', 1500);
+                showToast(t('editProfile.savedSuccess'));
+                setTimeout(() => bkSlideTo('/profile'), 900);
             } else {
-                errorEl.textContent = 'Gagal menyimpan profil.';
+                errorEl.textContent = t('editProfile.saveError');
                 saveBtn.disabled = false;
-                saveBtn.innerHTML = '💾 Simpan Profil';
+                saveBtn.textContent = t('editProfile.saveProfile');
             }
         } catch(err) {
-            errorEl.textContent = 'Koneksi gagal. Coba lagi.';
+            errorEl.textContent = t('common.connectionErrorRetry');
             saveBtn.disabled = false;
-            saveBtn.innerHTML = '💾 Simpan Profil';
+            saveBtn.textContent = t('editProfile.saveProfile');
         }
     }
 
@@ -460,24 +474,24 @@
         const btn = document.getElementById('btnChangePassword');
 
         if (!oldPassword || !newPassword || !confirmPassword) {
-            showToast('❌ Harap isi semua kolom password!');
+            showToast(t('editProfile.fillAllPassword'));
             return;
         }
 
         if (newPassword !== confirmPassword) {
-            showToast('❌ Password baru dan konfirmasi tidak cocok!');
+            showToast(t('editProfile.passwordMismatch'));
             return;
         }
 
         const userPayload = getUserFromToken(token);
         const userId = userPayload.id_akun || null;
         if (!userId) {
-            alert("Sesi tidak valid, silakan login ulang.");
+            alert(t('common.sessionInvalid'));
             return;
         }
 
         btn.disabled = true;
-        btn.textContent = 'Menyimpan...';
+        btn.textContent = t('common.saving');
 
         try {
             const res = await fetch(`/api/users/${userId}/password`, {
@@ -495,18 +509,18 @@
             const data = await res.json();
 
             if (res.ok) {
-                showToast('✅ Password berhasil diubah!');
+                showToast(t('editProfile.passwordChanged'));
                 document.getElementById('oldPassword').value = '';
                 document.getElementById('newPassword').value = '';
                 document.getElementById('confirmPassword').value = '';
             } else {
-                showToast('❌ ' + (data.error || 'Gagal mengubah password.'));
+                showToast(data.error || t('editProfile.passwordChangeError'));
             }
         } catch(err) {
-            showToast('❌ Koneksi gagal jaringan.');
+            showToast(t('editProfile.networkError'));
         } finally {
             btn.disabled = false;
-            btn.innerHTML = '🔑 Simpan Password Baru';
+            btn.textContent = t('editProfile.saveNewPassword');
         }
     }
 

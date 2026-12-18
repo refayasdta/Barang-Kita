@@ -9,6 +9,8 @@ import java.util.List;
 
 @Repository
 public interface ItemRepository extends JpaRepository<Item, Integer> {
-    @Query("SELECT i FROM Item i WHERE i.nama_item LIKE %:keyword%")
+    @Query("SELECT i FROM Item i WHERE LOWER(i.nama_item) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+           "OR LOWER(COALESCE(i.deskripsi, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+           "OR LOWER(COALESCE(i.adminUsername, '')) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     List<Item> searchByNama(@Param("keyword") String keyword);
 }

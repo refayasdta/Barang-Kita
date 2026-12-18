@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <script src="/js/i18n.js"></script>
     <script src="/js/auth-interceptor.js"></script>
+    <script src="/js/page-transition.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pembayaran - BarangKita</title>
+    <title>barangkita</title>
+    <link rel="icon" type="image/png" href="/assets/favicon-barangkita.png">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -31,13 +34,14 @@
         .nav-search input { width: 100%; padding: 10px 44px 10px 20px; border: 1.5px solid #e0dbd0; border-radius: 50px; font-size: 14px; font-family: 'Poppins', sans-serif; background: #fff; color: #333; outline: none; transition: border-color 0.2s; }
         .nav-search input:focus { border-color: #1A5FCC; }
         .nav-search input::placeholder { color: #aaa; }
-        .nav-search .search-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #888; font-size: 16px; cursor: pointer; }
+        .nav-search .search-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #888; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: color 0.2s; }
+        .nav-search .search-icon:hover { color: #1A5FCC; }
         .nav-icons { display: flex; align-items: center; gap: 20px; }
         .nav-icon-btn { background: none; border: none; cursor: pointer; position: relative; color: #444; font-size: 22px; display: flex; align-items: center; transition: color 0.2s; }
         .nav-icon-btn:hover { color: #1A5FCC; }
         .cart-badge { position: absolute; top: -6px; right: -8px; background: #F5A623; color: white; font-size: 10px; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-        .btn-admin-panel { display: none; align-items: center; gap: 6px; padding: 8px 18px; background: #1A5FCC; color: white; border: none; border-radius: 50px; font-size: 13px; font-weight: 700; font-family: 'Poppins', sans-serif; cursor: pointer; transition: background 0.2s; }
-        .btn-admin-panel:hover { background: #154fa8; }
+        .btn-admin-panel { display: none; align-items: center; justify-content: center; padding: 0; background: none; color: #444; border: none; cursor: pointer; transition: color 0.2s; }
+        .btn-admin-panel:hover { color: #1A5FCC; }
         @media (max-width: 768px) { .navbar { padding: 0 20px; } .nav-search { margin: 0 16px; } }
 
         .checkout-container {
@@ -139,9 +143,149 @@
         }
 
         .copy-icon {
-            font-size: 14px;
-            opacity: 0.6;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.7;
         }
+
+        .order-id-badge {
+            display: inline-block;
+            background: #EEF4FF;
+            color: #1A5FCC;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 6px 16px;
+            border-radius: 50px;
+            margin-bottom: 16px;
+        }
+
+        .proof-section {
+            margin: 0 auto 36px;
+            padding: 28px 24px;
+            background: #FAF8F2;
+            border: 2px dashed #4DD9D5;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        .proof-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin-bottom: 6px;
+        }
+
+        .proof-subtitle {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .proof-file-input {
+            display: none;
+        }
+
+        .proof-preview-wrap {
+            margin: 0 auto 16px;
+            max-width: 280px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1.5px solid #e0dbd0;
+            background: #fff;
+            display: none;
+        }
+
+        .proof-preview-wrap.show {
+            display: block;
+        }
+
+        .proof-preview-wrap img {
+            width: 100%;
+            max-height: 260px;
+            object-fit: contain;
+            display: block;
+            background: #f6f4ee;
+        }
+
+        .proof-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-choose-proof {
+            padding: 12px 24px;
+            background: #ffffff;
+            color: #1A5FCC;
+            border: 1.5px solid #1A5FCC;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-choose-proof:hover {
+            background: #EEF4FF;
+        }
+
+        .btn-upload-proof {
+            padding: 12px 28px;
+            background: #4DD9D5;
+            color: #ffffff;
+            border: none;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-upload-proof:hover { background: #38c5c1; }
+        .btn-upload-proof:disabled { background: #ccc; cursor: not-allowed; }
+
+        .proof-status {
+            margin-top: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #27ae60;
+            display: none;
+        }
+
+        .proof-status.show { display: block; }
+        .proof-status.error { color: #e74c3c; }
+
+        .footer-nav-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-orders-link {
+            padding: 16px 32px;
+            background: #1A5FCC;
+            color: #ffffff;
+            border: none;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-orders-link:hover { background: #154fa8; }
 
         .btn-home {
             padding: 16px 36px;
@@ -155,7 +299,10 @@
             cursor: pointer;
             transition: all 0.2s;
             text-decoration: none;
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
 
         .btn-home:hover {
@@ -200,25 +347,29 @@
 <body>
 
     <nav class="navbar">
-    <a href="/home" class="nav-logo" id="navLogo">
+    <a href="/home" class="nav-logo" id="navLogo" onclick="return bkTransitionLink(event, '/home')">
         <img src="/assets/logo-barangkita-final.png" alt="BarangKita"
-             onerror="this.parentElement.innerHTML='<div class=\'nav-logo-fallback\'><span class=\'logo-icon\'>🚶</span><span class=\'logo-name\'>barangkita</span></div>'">
+             onerror="this.parentElement.innerHTML='<div class=\'nav-logo-fallback\'><span class=\'logo-name\'>barangkita</span></div>'">
     </a>
 
     <div class="nav-search">
-        <input type="text" id="searchInput" placeholder="Cari produk..."
-               onkeydown="if(event.key==='Enter') window.location.href='/home?search='+this.value"/>
-        <span class="search-icon"
-              onclick="window.location.href='/home?search='+document.getElementById('searchInput').value">🔍</span>
+        <input type="text" id="searchInput" placeholder="Cari produk..." data-i18n-placeholder="nav.searchPlaceholder"
+               onkeydown="if(event.key==='Enter') bkSlideTo('/home?search='+encodeURIComponent(this.value.trim()))"/>
+        <span class="search-icon" title="Cari" data-i18n-title="nav.searchTitle"
+              onclick="bkSlideTo('/home?search='+encodeURIComponent(document.getElementById('searchInput').value.trim()))">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </span>
     </div>
 
     <div class="nav-icons">
-        <button class="nav-icon-btn" onclick="window.location.href='/profile'" title="Profile">👤</button>
-        <button class="btn-admin-panel" id="adminPanelBtn" onclick="window.location.href='/admin-dashboard'">
-            ⚙ Admin Panel
+        <button class="nav-icon-btn" onclick="bkTransitionTo('/profile')" title="Profile" aria-label="Profile" data-i18n-title="nav.profile" data-i18n-aria-label="nav.profile">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
         </button>
-        <button class="nav-icon-btn" onclick="window.location.href='/cart'" title="Keranjang">
-            🛒
+        <button class="btn-admin-panel" id="adminPanelBtn" onclick="bkSlideTo('/admin-dashboard')" title="Admin Panel" aria-label="Admin Panel" data-i18n-title="nav.adminPanel" data-i18n-aria-label="nav.adminPanel">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9.807V6a1 1 0 0 0-1-1c-2 0-4.49-1.19-6.24-2.72a1.17 1.17 0 0 0-1.52 0C9.5 3.8 7 5 5 5a1 1 0 0 0-1 1v7c0 3.88 2.107 6.254 5 7.796"/><path d="M19 17v-2a2 2 0 0 0-4 0v2"/><rect x="13" y="17" width="8" height="5" rx="1"/></svg>
+        </button>
+        <button class="nav-icon-btn" onclick="bkTransitionTo('/cart')" title="Keranjang" aria-label="Keranjang" data-i18n-title="nav.cart" data-i18n-aria-label="nav.cart">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg>
             <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
         </button>
     </div>
@@ -227,12 +378,13 @@
 <div class="checkout-container">
     
     <div class="checkout-header">
-        <h1>Total Tagihan</h1>
+        <h1 data-i18n="payment.totalBill">Total Tagihan</h1>
     </div>
     
     <div class="total-amount" id="displayTotal">Rp 0</div>
+    <div class="order-id-badge" id="orderIdBadge" style="display:none;"></div>
     
-    <div class="instruction-text">
+    <div class="instruction-text" data-i18n-html="payment.instruction">
         Silakan transfer sesuai dengan nominal di atas ke salah satu rekening di bawah ini.<br>
         <strong>Klik kartu untuk menyalin nomor rekening.</strong>
     </div>
@@ -241,59 +393,80 @@
         
         <div class="bank-card" onclick="copyRekening('2031164623')">
             <div class="bank-name">BCA</div>
-            <div class="account-name">a.n Ariiq Muhammad</div>
+            <div class="account-name"><span data-i18n="payment.accountHolderPrefix">a.n</span> Ariiq Muhammad</div>
             <div class="account-number">
-                2031164623 <span class="copy-icon">📋</span>
+                2031164623 <span class="copy-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg></span>
             </div>
         </div>
 
         <div class="bank-card" onclick="copyRekening('4972090712')">
             <div class="bank-name">BCA</div>
-            <div class="account-name">a.n Azaria Refaya Siddharta</div>
+            <div class="account-name"><span data-i18n="payment.accountHolderPrefix">a.n</span> Azaria Refaya Siddharta</div>
             <div class="account-number">
-                4972090712 <span class="copy-icon">📋</span>
+                4972090712 <span class="copy-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg></span>
             </div>
         </div>
 
         <div class="bank-card" onclick="copyRekening('1550012530740')">
             <div class="bank-name">MANDIRI</div>
-            <div class="account-name">a.n Mikko Surya Ardhana</div>
+            <div class="account-name"><span data-i18n="payment.accountHolderPrefix">a.n</span> Mikko Surya Ardhana</div>
             <div class="account-number">
-                1550012530740 <span class="copy-icon">📋</span>
+                1550012530740 <span class="copy-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg></span>
             </div>
         </div>
 
         <div class="bank-card" onclick="copyRekening('+6282346938680')">
             <div class="bank-name">GOPAY</div>
-            <div class="account-name">a.n Muhammad Abid Muthi</div>
+            <div class="account-name"><span data-i18n="payment.accountHolderPrefix">a.n</span> Muhammad Abid Muthi</div>
             <div class="account-number">
-                +6282346938680 <span class="copy-icon">📋</span>
+                +6282346938680 <span class="copy-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg></span>
             </div>
         </div>
 
         <div class="bank-card" onclick="copyRekening('3372225758')">
             <div class="bank-name">BCA</div>
-            <div class="account-name">a.n Pradipa Raditya</div>
+            <div class="account-name"><span data-i18n="payment.accountHolderPrefix">a.n</span> Pradipa Raditya</div>
             <div class="account-number">
-                3372225758 <span class="copy-icon">📋</span>
+                3372225758 <span class="copy-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg></span>
             </div>
         </div>
 
         <div class="bank-card" onclick="copyRekening('901326334760')">
             <div class="bank-name">SEABANK</div>
-            <div class="account-name">a.n Rizqi Kurniawan</div>
+            <div class="account-name"><span data-i18n="payment.accountHolderPrefix">a.n</span> Rizqi Kurniawan</div>
             <div class="account-number">
-                901326334760 <span class="copy-icon">📋</span>
+                901326334760 <span class="copy-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg></span>
             </div>
         </div>
 
     </div>
 
-    <a href="/home" class="btn-home">← Kembali ke Beranda</a>
+    <div class="proof-section" id="proofSection" style="display:none;">
+        <div class="proof-title" data-i18n="payment.uploadTitle">Upload Bukti Transfer</div>
+        <div class="proof-subtitle" data-i18n="payment.uploadSubtitle">Setelah melakukan transfer, upload foto atau tangkapan layar bukti transfer agar admin dapat segera memverifikasi pesanan Anda.</div>
+
+        <input type="file" id="proofFileInput" class="proof-file-input" accept="image/png, image/jpeg, image/jpg, image/webp" onchange="previewProofFile(event)" />
+
+        <div class="proof-preview-wrap" id="proofPreviewWrap">
+            <img id="proofPreviewImg" src="" alt="Preview Bukti Transfer" />
+        </div>
+
+        <div class="proof-actions">
+            <button type="button" class="btn-choose-proof" id="btnChooseProof" onclick="document.getElementById('proofFileInput').click()" data-i18n="payment.chooseImage">Pilih Gambar Bukti</button>
+            <button type="button" class="btn-upload-proof" id="btnUploadProof" onclick="uploadProof()" disabled data-i18n="payment.sendProof">Kirim Bukti Transfer</button>
+        </div>
+
+        <div class="proof-status" id="proofStatus"></div>
+    </div>
+
+    <div class="footer-nav-actions">
+        <a href="/home" class="btn-home"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg> <span data-i18n="common.backToHome">Kembali ke Beranda</span></a>
+        <a href="/order-history" class="btn-orders-link" id="btnOrderHistoryLink" data-i18n="payment.viewOrderHistory">Lihat Riwayat Pesanan</a>
+    </div>
 
 </div>
 
-<div class="toast" id="toast">✅ Nomor rekening berhasil disalin!</div>
+<div class="toast" id="toast">Nomor rekening berhasil disalin!</div>
 
 <script>
     // ── Authentication Check ──
@@ -305,23 +478,158 @@
     if (role === 'Admin') {
         const btn = document.getElementById('adminPanelBtn');
         if (btn) btn.style.display = 'flex';
+        const historyLink = document.getElementById('btnOrderHistoryLink');
+        if (historyLink) historyLink.style.display = 'none';
     }
+
+    let currentOrderId = null;
+    let hasPreviewImage = false;
+    let proofStatusState = 'none'; // 'none' | 'already' | 'uploaded' | 'error'
+    let proofUploadState = 'idle'; // 'idle' | 'uploading' | 'sent'
 
     // ── Format Currency ──
     function formatRupiah(amount) {
         return 'Rp ' + Number(amount).toLocaleString('id-ID');
     }
 
-    // ── Get Total Amount from URL (e.g. final-checkout?total=150000) ──
-    function loadTotalTagihan() {
+    function formatOrderId(id) {
+        return 'ORD-' + String(id).padStart(3, '0');
+    }
+
+    function refreshDynamicLabels() {
+        if (currentOrderId) {
+            const badge = document.getElementById('orderIdBadge');
+            badge.textContent = t('payment.orderBadge', { id: formatOrderId(currentOrderId) });
+        }
+        const btnChoose = document.getElementById('btnChooseProof');
+        if (btnChoose) {
+            btnChoose.textContent = hasPreviewImage ? t('payment.changeImage') : t('payment.chooseImage');
+        }
+        const btnUpload = document.getElementById('btnUploadProof');
+        if (btnUpload) {
+            if (proofUploadState === 'uploading') btnUpload.textContent = t('payment.uploading');
+            else if (proofUploadState === 'sent') btnUpload.textContent = t('payment.sent');
+            else btnUpload.textContent = t('payment.sendProof');
+        }
+        const statusEl = document.getElementById('proofStatus');
+        if (statusEl) {
+            if (proofStatusState === 'already') statusEl.textContent = t('payment.alreadyUploaded');
+            else if (proofStatusState === 'uploaded') statusEl.textContent = t('payment.uploadSuccessStatus');
+        }
+    }
+
+    // ── Get Total Amount & Order ID from URL ──
+    async function loadTotalTagihan() {
         const urlParams = new URLSearchParams(window.location.search);
         const total = urlParams.get('total');
-        
+        const orderId = urlParams.get('orderId');
+
         if (total) {
             document.getElementById('displayTotal').textContent = formatRupiah(total);
         } else {
-            // Fallback if no URL parameter is found
             document.getElementById('displayTotal').textContent = "Rp -";
+        }
+
+        if (orderId) {
+            currentOrderId = orderId;
+            const badge = document.getElementById('orderIdBadge');
+            badge.textContent = t('payment.orderBadge', { id: formatOrderId(orderId) });
+            badge.style.display = 'inline-block';
+            document.getElementById('proofSection').style.display = 'block';
+
+            try {
+                const res = await fetch(`/api/orders/${orderId}`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (res.ok) {
+                    const order = await res.json();
+                    if (!total && order.total_pembayaran) {
+                        document.getElementById('displayTotal').textContent = formatRupiah(order.total_pembayaran);
+                    }
+                    if (order.bukti_transfer) {
+                        hasPreviewImage = true;
+                        proofStatusState = 'already';
+                        const imgEl = document.getElementById('proofPreviewImg');
+                        imgEl.src = order.bukti_transfer;
+                        document.getElementById('proofPreviewWrap').classList.add('show');
+                        const statusEl = document.getElementById('proofStatus');
+                        statusEl.className = 'proof-status show';
+                        refreshDynamicLabels();
+                    }
+                }
+            } catch (e) {}
+        }
+    }
+
+    function previewProofFile(event) {
+        const file = event.target.files[0];
+        const btnUpload = document.getElementById('btnUploadProof');
+        if (!file) {
+            btnUpload.disabled = true;
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            hasPreviewImage = true;
+            proofStatusState = 'none';
+            proofUploadState = 'idle';
+            document.getElementById('proofPreviewImg').src = e.target.result;
+            document.getElementById('proofPreviewWrap').classList.add('show');
+            btnUpload.disabled = false;
+            const statusEl = document.getElementById('proofStatus');
+            statusEl.className = 'proof-status';
+            statusEl.textContent = '';
+            refreshDynamicLabels();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    async function uploadProof() {
+        const fileInput = document.getElementById('proofFileInput');
+        if (!currentOrderId || !fileInput.files || fileInput.files.length === 0) return;
+
+        const btnUpload = document.getElementById('btnUploadProof');
+        const statusEl = document.getElementById('proofStatus');
+        btnUpload.disabled = true;
+        proofUploadState = 'uploading';
+        statusEl.className = 'proof-status';
+        refreshDynamicLabels();
+
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+
+        try {
+            const res = await fetch(`/api/orders/${currentOrderId}/payment-proof`, {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token },
+                body: formData
+            });
+            const data = await res.json();
+            if (res.ok) {
+                if (data.bukti_transfer) {
+                    document.getElementById('proofPreviewImg').src = data.bukti_transfer;
+                    document.getElementById('proofPreviewWrap').classList.add('show');
+                }
+                proofStatusState = 'uploaded';
+                proofUploadState = 'sent';
+                statusEl.className = 'proof-status show';
+                refreshDynamicLabels();
+                showToast(t('payment.uploadSuccessToast'));
+            } else {
+                proofStatusState = 'error';
+                proofUploadState = 'idle';
+                statusEl.textContent = data.error || t('payment.uploadFailed');
+                statusEl.className = 'proof-status show error';
+                btnUpload.disabled = false;
+                refreshDynamicLabels();
+            }
+        } catch (err) {
+            proofStatusState = 'error';
+            proofUploadState = 'idle';
+            statusEl.textContent = t('payment.uploadConnError');
+            statusEl.className = 'proof-status show error';
+            btnUpload.disabled = false;
+            refreshDynamicLabels();
         }
     }
 
@@ -329,20 +637,25 @@
     function copyRekening(nomor) {
         // Modern Clipboard API
         navigator.clipboard.writeText(nomor).then(() => {
-            showToast();
+            showToast(t('payment.copiedToast'));
         }).catch(err => {
             console.error('Gagal menyalin:', err);
-            alert("Gagal menyalin nomor rekening.");
+            alert(t('payment.copyError'));
         });
     }
 
+    window.addEventListener('languageChanged', () => {
+        refreshDynamicLabels();
+    });
+
     // ── Toast Notification ──
-    function showToast() {
+    function showToast(msg) {
         const toast = document.getElementById('toast');
+        if (msg) toast.textContent = msg;
         toast.classList.add('show');
         setTimeout(() => {
             toast.classList.remove('show');
-        }, 2500); // Hides after 2.5 seconds
+        }, 2500);
     }
 
     // Run on page load

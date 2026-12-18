@@ -21,7 +21,17 @@ public class Order {
 
     private double total_pembayaran;
 
+    @Column(columnDefinition = "double precision default 0")
+    private Double ongkos_kirim = 0.0;
+
     private String status = "PENDING";
+
+    private String kurir;
+
+    private String nomor_resi;
+
+    @Column(columnDefinition = "TEXT")
+    private String bukti_transfer;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<OrderItem> orderItems = new ArrayList<>();

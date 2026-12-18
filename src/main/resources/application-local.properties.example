@@ -1,0 +1,28 @@
+# ===================================================================
+# EXAMPLE LOCAL DEVELOPMENT PROFILE
+# Copy this file to application-local.properties and fill in any secrets
+# ===================================================================
+
+# --- 1. DATABASE CONFIGURATION ---
+# Isolated local Docker PostgreSQL (start with: docker compose up -d)
+spring.datasource.url=jdbc:postgresql://localhost:5433/barang_kita
+spring.datasource.username=postgres
+spring.datasource.password=postgres
+
+# Or connect to Supabase:
+# spring.datasource.url=jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:5432/postgres?prepareThreshold=0
+# spring.datasource.username=postgres.ulftxttnadxfgpnzxzbq
+# spring.datasource.password=YOUR_SUPABASE_PASSWORD
+
+# --- 2. SECURITY, CLOUDINARY & RAJAONGKIR ---
+# Must be Base64-encoded and at least 32 bytes decoded
+jwt.secret=YmFyYW5na2l0YS1sb2NhbC1kZXYtand0LXNlY3JldC1rZXktMzItYnl0ZXMh
+cloudinary.url=cloudinary://API_KEY:API_SECRET@CLOUD_NAME
+# Get your free Starter API key (100 hits/day) at https://rajaongkir.com
+rajaongkir.api-key=YOUR_RAJAONGKIR_API_KEY
+
+# --- 3. INSTANT HTML / CSS / JS RELOAD ---
+spring.thymeleaf.cache=false
+spring.thymeleaf.prefix=file:src/main/resources/templates/
+spring.web.resources.static-locations=file:src/main/resources/static/
+spring.web.resources.cache.period=0

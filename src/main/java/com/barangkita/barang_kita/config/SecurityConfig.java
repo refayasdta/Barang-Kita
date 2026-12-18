@@ -1,7 +1,10 @@
 package com.barangkita.barang_kita.config;
 
 import com.barangkita.barang_kita.security.JwtFilter;
+import com.barangkita.barang_kita.security.RateLimitFilter;
+import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -20,6 +23,9 @@ public class SecurityConfig {
     @Autowired
     private JwtFilter jwtFilter;
 
+    @Autowired
+    private RateLimitFilter rateLimitFilter;
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -28,11 +34,12 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 // 1. PUBLIC ASSETS (JS, Images, etc. so the browser doesn't get 403s)
-                .requestMatchers("/js/**", "/images/**", "/assets/**", "/favicon.ico").permitAll()
+                .requestMatchers("/js/**", "/images/**", "/assets/**", "/uploads/**", "/favicon.ico").permitAll()
                 
                 // 2. AUTHENTICATION ENDPOINTS & SPRING BOOT ERRORS
+                .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/error").permitAll() // <-- ADDED: Fixes the Ghost 401 bug
+                .requestMatchers("/error", "/error/**").permitAll() // <-- ADDED: Fixes the Ghost 401 bug & allows custom error pages
                 
                 // 3. PUBLIC PAGES
                 .requestMatchers("/", "/login", "/register", "/home", "/item-detail", "/cart", "/checkout", 
@@ -53,6 +60,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/carts/**").hasAuthority("User")
 
                 .requestMatchers(HttpMethod.GET, "/api/orders/user/**").hasAuthority("User")
+                .requestMatchers(HttpMethod.POST, "/api/orders/*/payment-proof").hasAnyAuthority("User", "Admin")
                 .requestMatchers(HttpMethod.POST, "/api/orders/**").hasAuthority("User")
                 .requestMatchers(HttpMethod.GET, "/api/orders/all").hasAuthority("Admin")
                 .requestMatchers(HttpMethod.PUT, "/api/orders/**").hasAuthority("Admin")
@@ -61,11 +69,28 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/users/**").hasAnyAuthority("User", "Admin")
                 .requestMatchers(HttpMethod.PUT, "/api/users/**").hasAnyAuthority("User", "Admin")
 
+                .requestMatchers("/api/shipping/**").hasAnyAuthority("User", "Admin")
+
+                // Any other /api/** endpoint requires authentication
+                .requestMatchers("/api/**").authenticated()
+
+                // Allow non-API GET routes through so unknown URLs return 404 and render templates/error/404.html
+                .requestMatchers(HttpMethod.GET, "/**").permitAll()
+
                 .anyRequest().authenticated()
             )
-            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(rateLimitFilter, JwtFilter.class);
         
         return http.build();
+    }
+
+    @Bean
+    public FilterRegistrationBean<RateLimitFilter> rateLimitFilterRegistration(RateLimitFilter filter) {
+        FilterRegistrationBean<RateLimitFilter> registration = new FilterRegistrationBean<>(filter);
+        // Prevent auto-registration before Spring Security so it runs strictly after JwtFilter
+        registration.setEnabled(false);
+        return registration;
     }
 
     @Bean
